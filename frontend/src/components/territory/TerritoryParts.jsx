@@ -5,8 +5,8 @@ import Icon from '../Icon.jsx';
 import { PILL_BASE, TERRITORY, noticeStyle, pillStyle } from '../uiStyles.js';
 import { TS } from './territoryStyles.js';
 
-// Piezas compartidas del rediseño de Agenda y Oportunidades: entrada, filtros, pildoras, avisos,
-// barras de bloque, tarjetas de Hilo y esqueletos. Los colores salen de uiStyles.js.
+// Piezas compartidas del rediseño de Agenda y Oportunidades: filtros, pildoras, avisos, barras de bloque,
+// tarjetas de Hilo y esqueletos. La entrada de pantalla es la comun del sistema (components/ScreenIntro.jsx). Los colores salen de uiStyles.js.
 
 export function Pill({ colors, band, icon, children, ...rest }) {
   return (
@@ -20,19 +20,6 @@ export function Pill({ colors, band, icon, children, ...rest }) {
 export function DayNotice({ notice, band }) {
   if (!notice) return null;
   return <span className={PILL_BASE} style={noticeStyle(notice.kind, band)} data-aviso={notice.kind}>{notice.text}</span>;
-}
-
-// Entrada: caja crema, kicker ocre, titulo con las ultimas palabras en Arial y texto corto.
-export function PageHero({ kicker, title, italic, text }) {
-  return (
-    <header className={TS.hero}>
-      <div className="min-w-0">
-        <p className={TS.kicker}>{kicker}</p>
-        <h1 className={TS.heroTitle}>{title} <span className={TS.heroItalic}>{italic}</span></h1>
-      </div>
-      <p className={TS.heroText}>{text}</p>
-    </header>
-  );
 }
 
 // Barra de bloque a todo el ancho. variant: 'ink' | 'purple' | 'cream'.
@@ -67,24 +54,6 @@ export function HiloCard({ title, text, action, empty = false }) {
   );
 }
 
-export function SkeletonCards({ pills = 3, buttons = false }) {
-  return (
-    <ul className={TS.grid} aria-hidden="true">
-      {Array.from({ length: 4 }, (_, index) => (
-        <li key={index} className={TS.skeleton}>
-          <div className={`${TS.skeletonBlock} aspect-[16/9] rounded-none max-[1023px]:aspect-auto max-[1023px]:h-[180px]`} />
-          <div className="flex gap-2 px-5 py-3">{Array.from({ length: pills }, (_, i) => <span key={i} className={`${TS.skeletonBlock} h-7 w-20 rounded-full`} />)}</div>
-          <div className="grid gap-3 px-5 pb-5">
-            <div className={`${TS.skeletonBlock} h-6 w-3/4`} />
-            <div className={`${TS.skeletonBlock} h-4 w-full`} />
-            <div className={`${TS.skeletonBlock} h-11 w-full`} />
-            {buttons && <div className="flex gap-3"><span className={`${TS.skeletonBlock} h-12 w-40 rounded-full`} /><span className={`${TS.skeletonBlock} h-12 w-28 rounded-full`} /></div>}
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function Chevron() {
   return (

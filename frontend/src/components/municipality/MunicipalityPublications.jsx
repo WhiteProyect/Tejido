@@ -33,7 +33,7 @@ function PublicationTile({ publication }) {
   return (
     <article className="relative flex min-w-0 flex-col gap-3 rounded-2xl border border-[#ddd5c7] bg-white p-6 transition-[border-color,translate] duration-200 focus-within:border-ink hover:border-ink motion-safe:hover:-translate-y-0.5">
       <span className={`w-fit rounded-full py-1 px-3 text-[11px] font-bold uppercase tracking-[.12em] ${tone}`}>{label}</span>
-      <h3 className="m-0 font-sans text-[21px] font-extrabold leading-[1.25] tracking-[-0.02em] text-ink">
+      <h3 className="normal-case m-0 text-[21px] font-extrabold leading-[1.25] tracking-[-.01em] text-ink">
         {/* El enlace cubre toda la tarjeta (after:inset-0) y su foco se ve en el borde de la tarjeta. */}
         <a href={`#publicacion/${publication.id}`} className="text-ink no-underline outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ink">
           {publication.title}
@@ -54,7 +54,7 @@ export default function MunicipalityPublications({ municipality, publications })
   return (
     <section aria-labelledby="municipio-publicaciones">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="municipio-publicaciones" className="m-0 font-sans text-[length:clamp(28px,3.4vw,40px)] font-extrabold leading-[1.1] tracking-[-0.04em] text-ink">
+        <h2 id="municipio-publicaciones" className="m-0 text-[length:clamp(26px,3vw,40px)] font-extrabold leading-[1.1] tracking-[-.01em] text-ink">
           Publicaciones de {municipality.name}
         </h2>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar publicaciones">

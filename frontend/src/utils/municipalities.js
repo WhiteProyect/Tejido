@@ -12,25 +12,29 @@
 //   · accentText: texto sobre papel (#fff9ec) o blanco, ≥ 4.5:1.
 //   · accentOnInk: texto sobre tinta (#173f36), ≥ 4.5:1.
 // - phrase: frase poética de la portada territorial.
-// - title, description, tags, image: los del mapa del inicio (sin cambios).
+// - title, description, tags: los del mapa del inicio (sin cambios).
+// - dot: color del punto de la tarjeta del hub #municipios y del color solido cuando no hay imagen (las
+//   imagenes las sube el admin: utils/municipalityImages.js). cardLine: subtitulo de esa tarjeta.
 // - tagline: leyenda corta bajo el nombre en el mapa del inicio (se muestra en mayúsculas). Su punto
 //   en el mapa vive en utils/geoMap.js (MUNICIPALITY_KNOTS).
 // - locationKeywords: palabras para deducir el municipio de un lugar escrito a mano (las mismas
 //   de backend/service/schemas/municipalities.py::MUNICIPALITY_KEYWORDS).
 // - mapCaption: subtítulo del mini mapa (dónde queda el municipio en la subregión).
-// - memory { title (subtítulo de la tarjeta), text, quote } y facts { location, altitudeClimate,
-//   population, founded }: opcionales; lo que venga vacío no se muestra.
+// - memory { title (subtítulo de la tarjeta), text, quote }: opcional; lo que venga vacío no se muestra.
+//   Los datos rápidos (ubicación, altitud, clima, población, fundación) ya no viven aquí: vienen de
+//   Wikidata y Open-Meteo (GET /api/municipalities/{slug}/facts, utils/municipalityFacts.js).
 //
 // - center: [lat, lng] de la cabecera, para el Mapa vivo y el selector de punto (PROVISIONAL: coinciden
 //   con las cabeceras conocidas, sin verificar contra el DANE).
 //
-// PROVISIONAL: los textos de memory y casi todos los facts son de relleno, verosímiles pero NO
-// verificados. Cada campo provisional lleva el comentario PROVISIONAL; reemplázalos por los
-// datos reales (fuente: DANE, alcaldías) y borra el comentario.
+// PROVISIONAL: los textos de memory son de relleno, verosímiles pero NO verificados. Cada campo provisional
+// lleva el comentario PROVISIONAL; reemplázalos por los textos reales y borra el comentario.
 
 export const MUNICIPALITY_LIST = [
   {
     slug: 'caucasia',
+    dot: '#173f36',
+    cardLine: 'Malecón en la Cauca',
     icon: 'confluence',
     center: [7.9847, -75.1953], // PROVISIONAL: cabecera aproximada (lat, lng) para el Mapa vivo
     name: 'Caucasia',
@@ -44,7 +48,6 @@ export const MUNICIPALITY_LIST = [
     title: 'Capital del Bajo Cauca',
     description: 'Centro comercial y administrativo de la región, ubicada en la confluencia de los ríos Cauca y Nechí. Capital del Bajo Cauca, fundada en 1866.',
     tags: ['Capital', 'Confluencia', 'Comercio'],
-    image: '/images/municipios/caucasia/portada.jpg',
     tagline: 'Capital',
     mapCaption: 'Norte de la subregión', // PROVISIONAL
     locationKeywords: ['caucasia', 'malecón', 'parque de las banderas', 'parques de caucasia', 'pando'],
@@ -55,15 +58,11 @@ export const MUNICIPALITY_LIST = [
       // PROVISIONAL
       quote: '“Aquí el río no divide: junta a los que llegan con los que siempre estuvieron.”',
     },
-    facts: {
-      location: 'Margen izquierda del río Cauca', // PROVISIONAL
-      altitudeClimate: '50 m s. n. m. · 28 °C', // PROVISIONAL
-      population: '≈ 120.000 habitantes', // PROVISIONAL
-      founded: '1866', // el que ya usa el sitio (el diseño dice 12 de abril de 1886: por confirmar)
-    },
   },
   {
     slug: 'caceres',
+    dot: '#b8502b',
+    cardLine: 'Tierra de historia',
     icon: 'columns',
     center: [7.5782, -75.3514], // PROVISIONAL: cabecera aproximada (lat, lng) para el Mapa vivo
     name: 'Cáceres',
@@ -77,7 +76,6 @@ export const MUNICIPALITY_LIST = [
     title: 'Historia y Tradición',
     description: 'Fundado en 1576. Uno de los pueblos más antiguos de Antioquia con rica historia minera y tradición colonial que se respira en sus calles empedradas.',
     tags: ['Colonial', 'Minería', 'Historia'],
-    image: '/images/municipios/caceres/portada.jpg',
     tagline: 'Historia',
     mapCaption: 'Occidente, sobre el río Cauca', // PROVISIONAL
     locationKeywords: ['cáceres', 'caceres'],
@@ -88,15 +86,11 @@ export const MUNICIPALITY_LIST = [
       // PROVISIONAL
       quote: '“Cada calle empedrada tiene un abuelo que la cuenta.”',
     },
-    facts: {
-      location: 'Orilla derecha del río Cauca', // PROVISIONAL
-      altitudeClimate: '100 m s. n. m. · 28 °C', // PROVISIONAL
-      population: '≈ 38.000 habitantes', // PROVISIONAL
-      founded: '1576', // del sitio
-    },
   },
   {
     slug: 'taraza',
+    dot: '#d4a843',
+    cardLine: 'Fuerza de la naturaleza',
     icon: 'coffee',
     center: [7.5758, -75.4003], // PROVISIONAL: cabecera aproximada (lat, lng) para el Mapa vivo
     name: 'Tarazá',
@@ -110,7 +104,6 @@ export const MUNICIPALITY_LIST = [
     title: 'Tierra de Café',
     description: 'Tierra de cafetaleros y tradición campesina. Conocido por su calidez humana, producción agrícola y los paisajes verdes de sus montañas.',
     tags: ['Café', 'Agricultura', 'Campesinos'],
-    image: '/images/municipios/taraza/portada.jpg',
     tagline: 'Café',
     mapCaption: 'Suroccidente, puerta de la montaña', // PROVISIONAL
     locationKeywords: ['tarazá', 'taraza'],
@@ -121,15 +114,11 @@ export const MUNICIPALITY_LIST = [
       // PROVISIONAL
       quote: '“El café de aquí sabe a madrugada y a monte.”',
     },
-    facts: {
-      location: 'Piedemonte de la cordillera Central', // PROVISIONAL
-      altitudeClimate: '125 m s. n. m. · 27 °C', // PROVISIONAL
-      population: '≈ 32.000 habitantes', // PROVISIONAL
-      founded: '1953', // PROVISIONAL
-    },
   },
   {
     slug: 'nechi',
+    dot: '#1d8fa3',
+    cardLine: 'Riqueza hídrica',
     icon: 'waves',
     center: [8.0941, -74.7788], // PROVISIONAL: cabecera aproximada (lat, lng) para el Mapa vivo
     name: 'Nechí',
@@ -143,7 +132,6 @@ export const MUNICIPALITY_LIST = [
     title: 'Río y Tradición Minera',
     description: 'Fundado en 1636 como campamento minero. Hogar de comunidades afrocolombianas que mantienen vivas las tradiciones ancestrales del río.',
     tags: ['Minería', 'Afrocolombiano', 'Río'],
-    image: '/images/municipios/nechi/portada.jpg',
     tagline: 'Río',
     mapCaption: 'Nororiente, donde confluyen el Nechí y el Cauca', // PROVISIONAL
     locationKeywords: ['nechí', 'nechi'],
@@ -154,15 +142,11 @@ export const MUNICIPALITY_LIST = [
       // PROVISIONAL
       quote: '“El río nos enseñó a cantar mientras trabajamos.”',
     },
-    facts: {
-      location: 'Confluencia de los ríos Nechí y Cauca', // PROVISIONAL
-      altitudeClimate: '30 m s. n. m. · 28 °C', // PROVISIONAL
-      population: '≈ 29.000 habitantes', // PROVISIONAL
-      founded: '1636', // del sitio
-    },
   },
   {
     slug: 'elbagre',
+    dot: '#d4a843',
+    cardLine: 'Tambores y minería',
     icon: 'gem',
     center: [7.5973, -74.8120], // PROVISIONAL: cabecera aproximada (lat, lng) para el Mapa vivo
     name: 'El Bagre',
@@ -176,7 +160,6 @@ export const MUNICIPALITY_LIST = [
     title: 'Cuna de Artistas',
     description: 'Primer productor de oro de Antioquia. Tierra de artistas y músicos que enamoran con su folklore y la alegría de su gente.',
     tags: ['Oro', 'Folklore', 'Música'],
-    image: '/images/municipios/elbagre/portada.jpg',
     tagline: 'Oro',
     mapCaption: 'Oriente, en la ribera del Nechí', // PROVISIONAL
     locationKeywords: ['el bagre', 'bagre'],
@@ -187,15 +170,11 @@ export const MUNICIPALITY_LIST = [
       // PROVISIONAL
       quote: '“Aquí el oro brilla, pero la fiesta brilla más.”',
     },
-    facts: {
-      location: 'Ribera del río Nechí', // PROVISIONAL
-      altitudeClimate: '50 m s. n. m. · 28 °C', // PROVISIONAL
-      population: '≈ 50.000 habitantes', // PROVISIONAL
-      founded: '1675', // PROVISIONAL
-    },
   },
   {
     slug: 'zaragoza',
+    dot: '#8a4f7d',
+    cardLine: 'Tradición ancestral',
     icon: 'anchor',
     center: [7.4889, -74.8667], // PROVISIONAL: cabecera aproximada (lat, lng) para el Mapa vivo
     name: 'Zaragoza',
@@ -209,7 +188,6 @@ export const MUNICIPALITY_LIST = [
     title: 'Municipio Fundado',
     description: 'Fundado en 1581. Pueblo con historia minera milenaria y paisajes naturales impresionantes donde el río Cauca narra historias.',
     tags: ['Fundación', 'Naturaleza', 'Minería'],
-    image: '/images/municipios/zaragoza/portada.jpg',
     tagline: 'Fundación',
     mapCaption: 'Suroriente de la subregión', // PROVISIONAL
     locationKeywords: ['zaragoza'],
@@ -219,12 +197,6 @@ export const MUNICIPALITY_LIST = [
       text: 'Zaragoza fue de los primeros asentamientos mineros de la región. Entre quebradas y selva, sus caminos antiguos todavía cuentan la historia de quienes buscaron oro y se quedaron por la tierra.',
       // PROVISIONAL
       quote: '“Los caminos viejos siguen llevando a casa.”',
-    },
-    facts: {
-      location: 'Valle del río Nechí, al sur del Bajo Cauca', // PROVISIONAL
-      altitudeClimate: '50 m s. n. m. · 27 °C', // PROVISIONAL
-      population: '≈ 31.000 habitantes', // PROVISIONAL
-      founded: '1581', // del sitio
     },
   },
 ];

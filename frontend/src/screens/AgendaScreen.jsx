@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AgendaCard from '../components/agenda/AgendaCard.jsx';
-import { AnimatedBlock, BlockBar, FilterBar, HiloCard, PageHero, SkeletonCards } from '../components/territory/TerritoryParts.jsx';
+import { AnimatedBlock, BlockBar, FilterBar, HiloCard } from '../components/territory/TerritoryParts.jsx';
+import { SkeletonCards } from '../components/Skeleton.jsx';
+import ScreenIntro from '../components/ScreenIntro.jsx';
+import ScreenBackdrop from '../components/ScreenBackdrop.jsx';
 import { TS } from '../components/territory/territoryStyles.js';
 import { apiRequest } from '../utils/api.js';
 import { EMPTY_AGENDA_FILTERS, agendaHash, agendaUrl, groupByMonth, parseAgendaFilters, sameAgendaFilters } from '../utils/agenda.js';
 import { slugOptions, useCulturalBranches } from '../utils/culturalBranches.js';
 import { MUNICIPALITY_LIST } from '../utils/municipalities.js';
+import Reveal from '../components/Reveal.jsx';
 
 // Agenda (#agenda): solo eventos (GET /api/agenda), de los seis municipios. Bloques con barras a todo
 // el ancho: 1 · Proximos (una barra por mes), 2 · Tradiciones y 3 · Pasaron hace poco (15 dias) o, con
@@ -17,7 +21,7 @@ const MUNICIPALITY_OPTIONS = MUNICIPALITY_LIST.map(({ slug, name }) => [slug, na
 function Cards({ events, variant, invite }) {
   return (
     <ul className={TS.grid}>
-      {events.map((event) => <li key={event.id} className={TS.cell}><AgendaCard event={event} variant={variant} /></li>)}
+      {events.map((event) => <Reveal as="li" key={event.id} className={TS.cell}><AgendaCard event={event} variant={variant} /></Reveal>)}
       {invite && <li className={TS.cell}>{invite}</li>}
     </ul>
   );
@@ -108,7 +112,7 @@ export default function AgendaScreen() {
 
   let content;
   if (state.loading) {
-    content = <><p className="sr-only" role="status">Cargando la agenda...</p><SkeletonCards /></>;
+    content = <SkeletonCards label="Cargando la agenda..." />;
   } else if (state.error) {
     content = (
       <div className={TS.error} role="alert">
@@ -181,9 +185,10 @@ export default function AgendaScreen() {
   }
 
   return (
-    <div className={TS.page}>
-      <PageHero kicker="Agenda territorial · Bajo Cauca" title="¿Qué hay para hacer en" italic="nuestro territorio?"
-        text="Encuentros culturales, música junto al río y celebraciones de los 6 municipios para vivir con la comunidad." />
+    <div className={`${TS.page} relative isolate`}>
+      <ScreenBackdrop color="celeste" />
+      <ScreenIntro eyebrow="Agenda territorial · Bajo Cauca" title="¿QUÉ HAY PARA HACER EN {NUESTRO TERRITORIO}?" color="celeste" layout="aside"
+        description="Encuentros culturales, música junto al río y celebraciones de los 6 municipios para vivir con la comunidad." />
       <FilterBar label="Filtros de la agenda" onChange={update} onClear={clearFilters}
         selects={[
           { key: 'mun', label: 'Municipio', value: filters.mun, options: MUNICIPALITY_OPTIONS, placeholder: 'Todos los municipios' },

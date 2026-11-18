@@ -45,7 +45,7 @@ function TalentRow({ talent, role, busy, onAction }) {
         <Cover talent={talent} />
         <div className="min-w-0 flex-1 basis-[260px]">
           <p className="m-0 mb-1 text-[12px] font-bold uppercase tracking-[.08em] text-muted">{categoryOrigin(talent)}</p>
-          <h3 className="m-0 flex flex-wrap items-center gap-2 font-sans text-[19px] font-bold leading-[1.25] tracking-[-0.02em] text-ink">
+          <h3 className="normal-case m-0 flex flex-wrap items-center gap-2 text-[19px] font-bold leading-[1.25] tracking-[-.01em] text-ink">
             {talent.name}
             {talent.verified && (
               <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#7a5c12]"><TalentSeal className="size-5" /> Verificado · Acta {talent.act_number}</span>

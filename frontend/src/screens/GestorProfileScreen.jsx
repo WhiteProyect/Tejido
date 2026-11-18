@@ -8,6 +8,7 @@ import {
   AboutSection, AchievementsSection, BranchSection, ContactSection, GallerySection, HighlightsSection,
   PublicationsSection, VenueSection,
 } from '../components/gestor/GestorSections.jsx';
+import { SkeletonDetail } from '../components/Skeleton.jsx';
 import { BTN_INK_OUTLINE_MD, SECTION } from '../components/uiStyles.js';
 import { apiRequest } from '../utils/api.js';
 
@@ -56,7 +57,7 @@ export default function GestorProfileScreen({ slug, user }) {
     if (state.profile?.name) document.title = `${state.profile.name} · TEJIDO`;
   }, [state.profile?.name]);
 
-  if (state.loading) return <section className={`${SECTION} min-h-[62vh]`} aria-busy="true"><p className="m-0 text-[14px] text-muted">Cargando...</p></section>;
+  if (state.loading) return <section className={`${SECTION} min-h-[62vh]`} aria-busy="true"><SkeletonDetail label="Cargando el perfil..." /></section>;
   if (state.unavailable || !slug) return <Unavailable />;
   if (state.error) {
     return (

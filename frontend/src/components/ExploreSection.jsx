@@ -3,12 +3,16 @@ import CategoryCoversGrid from './CategoryCoversGrid.jsx';
 import EmptyNote from './EmptyNote.jsx';
 import Icon from './Icon.jsx';
 import PublicationCard from './PublicationCard.jsx';
-import { BTN_INK_MD, BTN_QUIET_SM, EYEBROW, H1, SECTION, STATUS, STATUS_ERROR } from './uiStyles.js';
+import { SkeletonPublications } from './Skeleton.jsx';
+import ScreenIntro from './ScreenIntro.jsx';
+import ScreenBackdrop from './ScreenBackdrop.jsx';
+import { BTN_INK_MD, BTN_QUIET_SM, EYEBROW, SECTION, STATUS_ERROR, TITLE_SECTION } from './uiStyles.js';
 import { KIND_LABELS } from '../utils/constants.js';
 import { keyOptions, useCulturalBranches } from '../utils/culturalBranches.js';
 import { MUNICIPALITY_LIST } from '../utils/municipalities.js';
 import { countInterests, onInterestsChange, relatedToInterests } from '../utils/interests.js';
 import { exploreHash, parseExploreFilters, searchPublications } from '../utils/search.js';
+import Reveal from './Reveal.jsx';
 
 // Explorar: buscador y filtros sobre las publicaciones que App ya cargó, más las portadas de las
 // categorías culturales y un bloque "Para ti" con señales locales (guardados y "me interesa").
@@ -27,9 +31,9 @@ function Results({ items, user }) {
   return (
     <ul className="m-0 grid list-none grid-cols-[repeat(2,minmax(0,1fr))] items-start gap-5 p-0 max1200:grid-cols-[minmax(0,1fr)]">
       {items.map((publication) => (
-        <li key={publication.id} className="flex min-w-0">
+        <Reveal as="li" key={publication.id} className="flex min-w-0">
           <PublicationCard publication={publication} user={user} returnTo="explorar" />
-        </li>
+        </Reveal>
       ))}
     </ul>
   );
@@ -96,11 +100,10 @@ export default function ExploreSection({ publications = [], loading = false, err
   const clear = () => update(EMPTY_FILTERS);
 
   return (
-    <section className={SECTION} id="explorar">
-      <div className="mb-[34px] flex items-end justify-between gap-[50px] max800:flex-col max800:items-start max800:gap-6">
-        <div><p className={EYEBROW}>Voces desde capital</p><h2 className={H1}>Descubre el tejido de la cultura</h2></div>
-        <p className="max-w-[340px] leading-[1.6]">Contenido local para encontrarnos, aprender y celebrar lo nuestro.</p>
-      </div>
+    <section className={`${SECTION} relative isolate`} id="explorar">
+      <ScreenBackdrop color="verde" />
+      <ScreenIntro eyebrow="Voces desde capital" title="Descubre el {tejido} de la cultura" color="verde" layout="aside"
+        description="Contenido local para encontrarnos, aprender y celebrar lo nuestro." />
 
       {/* Buscador y filtros */}
       <div className="mb-6 rounded-[22px] border border-[#e2d9ca] bg-[#fffaf2] p-4">
@@ -148,13 +151,13 @@ export default function ExploreSection({ publications = [], loading = false, err
         </div>
       </div>
 
-      {loading && <p className={STATUS} aria-busy="true">Cargando contenidos…</p>}
+      {loading && <SkeletonPublications label="Cargando contenidos..." />}
       {!loading && error && <p className={STATUS_ERROR} role="alert">{error}</p>}
 
       {!loading && !error && (hasCriteria ? (
         <section aria-labelledby="explorar-resultados">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h3 id="explorar-resultados" className="m-0 font-sans text-[22px] font-extrabold tracking-[-.03em] text-ink">
+            <h3 id="explorar-resultados" className={TITLE_SECTION}>
               {items.length} {items.length === 1 ? 'resultado' : 'resultados'}
             </h3>
             <p className="m-0 text-[13px] font-semibold text-muted" aria-live="polite">
@@ -179,7 +182,7 @@ export default function ExploreSection({ publications = [], loading = false, err
               <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <p className={EYEBROW}>Para ti</p>
-                  <h3 id="explorar-para-ti" className="m-0 font-sans text-[26px] font-extrabold tracking-[-.03em] text-ink">Sigue el hilo de lo que te interesa</h3>
+                  <h3 id="explorar-para-ti" className={TITLE_SECTION}>Sigue el hilo de lo que te interesa</h3>
                 </div>
                 <p className="m-0 text-[13px] font-semibold text-muted">
                   {signals} {signals === 1 ? 'señal tuya' : 'señales tuyas'} · guardados y reacciones

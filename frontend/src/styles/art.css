@@ -14,6 +14,11 @@
 @keyframes hilo-float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
 /* Susurro del lanzador de Hilo: entra desde el lado de Hilo. */
 @keyframes hilo-whisper { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+/* Anillo de hilos (components/hilo/HiloRing.jsx): las hebras corren a lo largo del anillo (guiones de 28 px de
+   periodo, dos vueltas del patron por ciclo) y la textura gira despacio. Los nudos, los textos y Hilo no giran. */
+@keyframes hilo-strand { from { stroke-dashoffset: var(--offset, 0px); } to { stroke-dashoffset: calc(var(--offset, 0px) - 56px); } }
+@keyframes hilo-ring-spin { to { transform: rotate(360deg); } }
+@keyframes hilo-knot-pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 /* Login: ondas que respiran alrededor del formulario y puntos que flotan sobre ellas.
    Solo animan transform/opacity; el centrado usa la propiedad `translate` de Tailwind. */
 @keyframes loginBreath { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.03); opacity: .6; } }
@@ -23,7 +28,8 @@
    los suyos; se usa con alternate, asi va y vuelve sin saltos. */
 /* Pantallas de municipio: las pildoras del hub (#municipios) flotan despacio (cada una con su
    duracion y retraso) y el pin del mini mapa late. Solo se usan con motion-safe. */
-@keyframes muniFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+/* Amplitud: --muni-float (6 px por defecto: pildoras de "Sigue tejiendo"; el hub de tarjetas usa 4 px). */
+@keyframes muniFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--muni-float, -6px)); } }
 @keyframes muniPinPulse { 0% { transform: scale(.6); opacity: .55; } 100% { transform: scale(1.9); opacity: 0; } }
 @keyframes floraSway {
   from { transform: translateY(calc(var(--flora-y) * -0.5)) rotate(calc(var(--flora-rot) * -1)); }

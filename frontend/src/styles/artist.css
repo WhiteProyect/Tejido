@@ -24,7 +24,7 @@
   --ax-transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   background: var(--ax-bg);
   color: var(--ax-text);
-  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
 }
 
 @keyframes axSpin {

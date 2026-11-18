@@ -21,7 +21,7 @@ export default function MiniMap({ municipality }) {
   return (
     <section aria-labelledby="municipio-mapa" className="flex h-full flex-col rounded-2xl bg-ink p-8 text-paper max600:p-6">
       <p className="m-0 text-[12px] font-bold uppercase tracking-[.16em] text-gold">Ubicación en el Bajo Cauca</p>
-      <h2 id="municipio-mapa" className="mt-2 mb-0 font-sans text-[24px] font-extrabold leading-[1.2] tracking-[-0.03em] text-white">
+      <h2 id="municipio-mapa" className="mt-2 mb-0 text-[24px] font-extrabold leading-[1.2] tracking-[-.01em] text-white">
         {municipality.mapCaption || municipality.name}
       </h2>
       <svg
@@ -44,7 +44,7 @@ export default function MiniMap({ municipality }) {
           return (
             <g key={other.slug}>
               <circle cx={knot.x} cy={knot.y} r={current ? 9 : 7.5} fill={current ? '#fdfbf7' : '#a9bdb5'} />
-              <text x={knot.x} y={knot.y + 40} textAnchor="middle" fontSize="25" fontWeight={current ? 800 : 600} fill={current ? '#fdfbf7' : '#dfe8e4'} fontFamily="'DM Sans', sans-serif">
+              <text x={knot.x} y={knot.y + 40} textAnchor="middle" fontSize="25" fontWeight={current ? 800 : 600} fill={current ? '#fdfbf7' : '#dfe8e4'} fontFamily="'Cabinet Grotesk', system-ui, sans-serif">
                 {other.name}
               </text>
             </g>

@@ -160,7 +160,7 @@ function GestorModule({ user }) {
         <section className={`${PANEL} flex flex-wrap items-center justify-between gap-6`} aria-labelledby="gestor-artista">
           <div>
             <p className={EYEBROW}>Tu espacio de artista</p>
-            <h2 id="gestor-artista" className={H2}>{artist.stage_name || artist.name}</h2>
+            <h2 id="gestor-artista" className={`normal-case ${H2}`}>{artist.stage_name || artist.name}</h2>
           </div>
           <div className="flex flex-wrap gap-3">
             <a className={BTN_INK_OUTLINE_MD} href={`#artista/${artist.slug}`}>Ver perfil público</a>

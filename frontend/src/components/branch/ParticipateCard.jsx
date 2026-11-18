@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../Icon.jsx';
+import { SkeletonLines } from '../Skeleton.jsx';
 import { BTN_DANGER, BTN_INK_MD, PANEL, PANEL_TITLE } from '../uiStyles.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { apiRequest } from '../../utils/api.js';
@@ -63,7 +64,7 @@ export default function ParticipateCard({ user, onUserUpdate }) {
   const status = request?.status;
   let content;
   if (branchRequest.loading) {
-    content = <p className="m-0 py-4 text-[14px] text-muted" aria-busy="true">Cargando...</p>;
+    content = <SkeletonLines lines={3} />;
   } else if (status === 'PENDING') {
     content = (
       <div className="mt-4 grid gap-3">

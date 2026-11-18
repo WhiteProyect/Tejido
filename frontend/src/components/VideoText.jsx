@@ -31,7 +31,7 @@ const FONT_SIZE_CLASS = '[font-size:clamp(84px,22.5vw,600px)] max-[767.98px]:[fo
 // las PNG (434 px de alto, con el 24 % de sobrante) no pasen de 1.3x. En movil, la de siempre
 // (55vh, 40vh en <= 600 px), sin pasar de 455 px.
 const SECTION_HEIGHT = 'min-h-[320px] h-[clamp(320px,36vw,455px)] max-h-[455px] max-[767.98px]:h-[55vh] max600:h-[40vh] max600:min-h-[260px]';
-const FONT_FAMILY = "'DM Sans', sans-serif";
+const FONT_FAMILY = '"Cabinet Grotesk", system-ui, sans-serif';
 const LETTER_SPACING = '-.04em';
 // Sobrante de la unidad por arriba y por abajo de la seccion (fraccion del alto de la seccion), y
 // minimo del borde exterior por fuera del viewport.
@@ -98,7 +98,7 @@ const EASE_OUT = [0.16, 1, 0.3, 1];
 function measureLetters(textEl, text) {
   const fontSize = parseFloat(getComputedStyle(textEl).fontSize);
   const ctx = document.createElement('canvas').getContext('2d');
-  ctx.font = `700 ${fontSize}px "DM Sans"`;
+  ctx.font = `700 ${fontSize}px "Cabinet Grotesk"`;
   ctx.textBaseline = 'alphabetic';
   return [...text].map((char, index) => {
     const start = textEl.getStartPositionOfChar(index);
@@ -267,7 +267,7 @@ export default function VideoText({ text = 'TEJIDO', videoSrc = '/videos/tejido-
     };
     const observer = new ResizeObserver(update);
     observer.observe(section);
-    // Las medidas cambian cuando termina de cargar DM Sans: se repite un cuadro despues, cuando el
+    // Las medidas cambian cuando termina de cargar Cabinet Grotesk: se repite un cuadro despues, cuando el
     // <text> ya se maqueto con la fuente final.
     const afterFonts = () => requestAnimationFrame(update);
     document.fonts?.ready.then(afterFonts);
@@ -304,7 +304,7 @@ export default function VideoText({ text = 'TEJIDO', videoSrc = '/videos/tejido-
             <text
               x="50%" y="50%" textAnchor="middle" dominantBaseline="central" fill="black"
               fontFamily={FONT_FAMILY} fontWeight="700" letterSpacing={LETTER_SPACING}
-              // 700: el peso mas alto de DM Sans que carga tailwind.css. El clamp va en CSS
+              // 700: el peso mas alto de Cabinet Grotesk que carga tailwind.css. El clamp va en CSS
               // porque el atributo font-size de SVG no acepta clamp().
               className={FONT_SIZE_CLASS}
             >

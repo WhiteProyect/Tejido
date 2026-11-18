@@ -41,7 +41,7 @@ export default function AuthDialog({ returnTo, onClose, title = null, text = nul
           <Icon name="close" className="size-5" />
         </button>
         <p className={TS.kicker}>Tu cuenta TEJIDO</p>
-        <h2 id={titleId} className="mt-2 mb-0 pr-10 font-sans text-[26px] font-extrabold leading-[1.15] tracking-[-0.02em] max-[767px]:text-[23px]">
+        <h2 id={titleId} className="mt-2 mb-0 pr-10 text-[26px] font-extrabold leading-[1.15] tracking-[-.01em] max-[767px]:text-[23px]">
           {title || <>Inicia sesión para guardar o <span className={TS.heroItalic}>postularte</span></>}
         </h2>
         <p id={textId} className="mt-3 mb-0 text-[16px] leading-[1.5] text-[#3f514a]">

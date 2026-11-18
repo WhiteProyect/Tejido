@@ -71,7 +71,7 @@ export default function BranchCoverage({ gestores, overview = {}, onAdd, onChang
 
   return (
     <section className="mt-6" aria-labelledby="cobertura-ramas">
-      <h3 id="cobertura-ramas" className="m-0 font-sans text-[19px] font-bold tracking-[-0.02em] text-ink">Cobertura de ramas</h3>
+      <h3 id="cobertura-ramas" className="m-0 text-[19px] font-bold tracking-[-.01em] text-ink">Cobertura de ramas</h3>
       <p className="mt-1 mb-0 text-[14px] text-[#53645c]">
         <strong className="text-ink">{covered} de {branches.length} ramas cubiertas</strong>
         {' · '}{pending} con invitación pendiente{' · '}{empty} sin gestor

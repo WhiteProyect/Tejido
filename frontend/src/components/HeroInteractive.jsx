@@ -34,7 +34,7 @@ const HERO_BG = {
 
 // Tarjeta (todas las escenas), en vidrio claro. La animacion de entrada (heroOptionIn, fill: forwards)
 // fija `transform`, asi que el leve ascenso del hover usa la propiedad `translate`, que se suma a ella.
-// Con movimiento reducido: sin entrada ni ascenso. Subtexto en DM Sans normal, #53645c (5,9:1 sobre la
+// Con movimiento reducido: sin entrada ni ascenso. Subtexto en el texto comun (Cabinet Grotesk) normal, #53645c (5,9:1 sobre la
 // tarjeta; el muted #66746f da 4,6:1 y queda justo sobre el vidrio).
 const CARD = 'flex flex-col items-center justify-center gap-1 py-4 px-3 text-center no-underline cursor-pointer bg-paper/90 backdrop-blur-sm border border-solid border-ink/10 rounded-[22px] transition-[border-color,box-shadow,translate] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] opacity-0 [transform:translateY(20px)] animate-[heroOptionIn_0.5s_cubic-bezier(.34,1.56,.64,1)_forwards] hover:border-[var(--option-color)] hover:-translate-y-1 hover:[box-shadow:0_6px_16px_rgba(18,60,52,0.08)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:border-[var(--option-color)] motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transform-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 max-[767px]:gap-1 max-[767px]:rounded-[18px] max-[767px]:py-3.5 max-[767px]:px-2';
 const CARD_ICON = 'mb-1 grid size-11 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--option-color)_12%,transparent)] text-[var(--option-color)] max-[767px]:mb-0.5 max-[767px]:size-10';
@@ -193,7 +193,7 @@ export default function HeroInteractive({ onExplore, publications = [] }) {
             alt="Hilo, guía de TEJIDO"
           />
 
-          {/* Mensaje de Hilo: en el saludo, tres niveles (DM Sans bold, Arial, pregunta),
+          {/* Mensaje de Hilo: en el saludo, tres niveles (texto comun en negrita, texto comun, pregunta),
               a la derecha en desktop (GREETING_POSITION) y bajo Hilo en pantallas medianas y chicas. */}
           {isGreeting ? (
             <div className={`${GREETING_POSITION} ${HALO}`}>

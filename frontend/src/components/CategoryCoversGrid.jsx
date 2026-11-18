@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { coverSources, useCategoryCovers } from '../utils/categoryCovers.js';
 import { useCulturalBranches } from '../utils/culturalBranches.js';
+import Reveal from './Reveal.jsx';
 
 // Portadas de las categorias culturales (Explorar sin filtro ni busqueda). Cada una lleva a
 // #categoria/<slug> (solo las ramas activas, utils/culturalBranches.js). La foto sale de la base
@@ -57,7 +58,7 @@ export default function CategoryCoversGrid() {
       {/* Misma reticula que las tarjetas de publicaciones: 2 columnas desde 1201 px. */}
       <ul className="m-0 grid list-none grid-cols-2 gap-5 p-0 max1200:grid-cols-1">
         {list.map(({ key, label, slug }, index) => (
-          <li key={key}>
+          <Reveal as="li" key={key}>
             <CategoryCover
               key={covers === null ? 'pending' : 'ready'}
               label={label}
@@ -65,7 +66,7 @@ export default function CategoryCoversGrid() {
               tint={TINTS[index % TINTS.length]}
               sources={coverSources(covers, key, slug, { width: 800 })}
             />
-          </li>
+          </Reveal>
         ))}
       </ul>
     </div>

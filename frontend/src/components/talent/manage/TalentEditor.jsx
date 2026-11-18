@@ -140,7 +140,7 @@ export default function TalentEditor({ role, branch, talentId, tab: tabFromUrl, 
       <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           {detail && <p className="m-0 mb-1 text-[12px] font-bold uppercase tracking-[.08em] text-muted">{categoryOrigin(detail)}</p>}
-          <h2 id="talento-editor-titulo" className="m-0 flex flex-wrap items-center gap-3 font-sans text-[28px] font-extrabold leading-[1.15] tracking-[-0.03em] text-ink [overflow-wrap:anywhere]">
+          <h2 id="talento-editor-titulo" className="normal-case m-0 flex flex-wrap items-center gap-3 text-[28px] font-extrabold leading-[1.15] tracking-[-.01em] text-ink [overflow-wrap:anywhere]">
             {detail ? detail.name : 'Nuevo talento'}
             {detail && <StatusBadge status={status} />}
             {detail?.verified && <span className="inline-flex items-center gap-1 text-[13px] font-bold text-[#7a5c12]"><TalentSeal className="size-5" /> Verificado · Acta {detail.act_number}</span>}

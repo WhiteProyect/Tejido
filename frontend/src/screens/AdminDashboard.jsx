@@ -6,6 +6,7 @@ import ArtistasPanel from '../components/admin/ArtistasPanel.jsx';
 import BandejaPanel from '../components/admin/BandejaPanel.jsx';
 import BranchesPanel from '../components/admin/BranchesPanel.jsx';
 import CarouselPanel from '../components/admin/carousel/CarouselPanel.jsx';
+import MunicipalitiesPanel from '../components/admin/MunicipalitiesPanel.jsx';
 import GestoresPanel from '../components/admin/GestoresPanel.jsx';
 import OpportunityTypesPanel from '../components/admin/OpportunityTypesPanel.jsx';
 import PlaceCategoriesPanel from '../components/admin/PlaceCategoriesPanel.jsx';
@@ -24,7 +25,7 @@ import { branchLabel, useCulturalBranches } from '../utils/culturalBranches.js';
 import { formatDateShort } from '../utils/dateUtils.js';
 import { STATUS_LABELS } from '../utils/publicationStatus.js';
 
-// Dashboard del Admin (#admin-dashboard[/publicaciones[/<id>]|gestores|usuarios[/<id>]|artistas[/<id>[/<pestana>]]|talento[/<id>[/<pestana>]]|oportunidades|lugares|ramas|carrusel|bandeja]):
+// Dashboard del Admin (#admin-dashboard[/publicaciones[/<id>]|gestores|usuarios[/<id>]|artistas[/<id>[/<pestana>]]|talento[/<id>[/<pestana>]]|oportunidades|lugares|ramas|carrusel|municipios|bandeja]):
 // - Pulso: components/admin/PulsoPanel.jsx (GET /api/admin/stats + las tarjetas que cada admin eligio en
 //   /api/admin/preferences/pulso), visible en todas las pestanas. El lapiz del header lo pone en modo edicion.
 // - Secciones: barra vertical a la derecha (components/admin/AdminNav.jsx: columna en escritorio, riel de
@@ -48,6 +49,7 @@ import { STATUS_LABELS } from '../utils/publicationStatus.js';
 // - Ramas: las ramas de cultura administrables, con su portada (components/admin/BranchesPanel.jsx).
 //   #admin-dashboard/portadas (la pestana de antes) lleva aqui.
 // - Carrusel: el carrusel del inicio elegido por el admin (components/admin/carousel/CarouselPanel.jsx).
+// - Municipios: imagenes de tarjeta y portada de cada municipio (components/admin/MunicipalitiesPanel.jsx).
 // - Bandeja: components/admin/BandejaPanel.jsx (mensajes de Nosotros y reportes).
 const STATUSES = ['REVIEW', 'DRAFT', 'REJECTED', 'PUBLISHED'];
 
@@ -61,6 +63,7 @@ const TABS = [
   ['lugares', 'Lugares', 'pin'],
   ['ramas', 'Ramas', 'palette'],
   ['carrusel', 'Carrusel', 'carousel'],
+  ['municipios', 'Municipios', 'map'],
   ['bandeja', 'Bandeja', 'inbox'],
 ];
 const TAB_IDS = TABS.map(([id]) => id);
@@ -95,7 +98,7 @@ function AdminPublicationItem({ publication, busy, onEdit, onAction }) {
             <span>{(publication.cultural_category && branchLabel(publication.cultural_category)) || (publication.kind === 'LUGAR' ? 'Sin categoría cultural' : 'Sin categoría')}</span>
             {date && <><span aria-hidden="true">·</span><span className="font-semibold normal-case tracking-normal">{date}</span></>}
           </p>
-          <h3 className="m-0 font-sans text-[19px] font-bold leading-[1.25] tracking-[-0.02em] text-ink">{publication.title}</h3>
+          <h3 className="normal-case m-0 text-[19px] font-bold leading-[1.25] tracking-[-.01em] text-ink">{publication.title}</h3>
           <p className="mt-1 mb-0 text-[14px] text-[#53645c]">Por <strong className="text-ink">{publication.author || 'Autor desconocido'}</strong></p>
           {publication.status === 'REJECTED' && publication.moderation_note && (
             <p className="mt-2 mb-0 text-[14px] leading-[1.5] text-[#a8431f]"><strong>Motivo:</strong> {publication.moderation_note}</p>
@@ -304,6 +307,7 @@ export default function AdminDashboard({ section }) {
           {tab === 'lugares' && <PlaceCategoriesPanel />}
           {tab === 'ramas' && <BranchesPanel />}
           {tab === 'carrusel' && <CarouselPanel />}
+          {tab === 'municipios' && <MunicipalitiesPanel />}
           {tab === 'bandeja' && <BandejaPanel onChange={loadStats} />}
           </motion.div>
         </div>

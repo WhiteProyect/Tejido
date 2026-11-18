@@ -70,7 +70,7 @@ function TimelineRow({ entry, index, total, readOnly, reorder, onEdit, onDelete 
       <div className="flex min-w-0 items-start gap-4">
         <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-[rgba(212,168,67,0.18)] text-[14px] font-extrabold text-[#7a5c12]" aria-hidden="true">{index + 1}</span>
         <div className="min-w-0">
-          <h3 className="m-0 font-sans text-[17px] font-bold leading-[1.3] text-ink">{entry.titulo}</h3>
+          <h3 className="normal-case m-0 text-[17px] font-bold leading-[1.3] text-ink">{entry.titulo}</h3>
           <p className="mt-1 mb-0 text-[13px] text-muted">
             {[year || 'Sin fecha', `orden ${entry.orden}`, entry.imagen_url && 'con imagen', entry.video_url && 'con video'].filter(Boolean).join(' · ')}
           </p>

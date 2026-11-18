@@ -4,12 +4,15 @@
  * Hilo es el guía virtual de TEJIDO. No es solo un botón — es un compañero
  * que reacciona a lo que haces en la plataforma.
  *
- * Estructura (rediseño 2026-11, "telar"):
- * - Lanzador compacto: cápsula tinta "Habla con Hilo · Guía de Caucasia" (punto río de
- *   "activo") con Hilo a su derecha. A su izquierda, un susurro contextual según la pantalla
- *   (prop `screen`) que se esconde solo a los 5 s.
- * - Panel con Hilo protagonista: un arco de hilos conecta cuatro nudos (los destinos de la
- *   Brújula) alrededor de Hilo, que va grande y al centro. Sin tarjetas ni cuadrícula.
+ * Estructura (rediseño visual 2026-11, "anillo de hilos"; piezas en components/hilo/):
+ * - Lanzador (HiloLauncher): cápsula tinta "Habla con Hilo · Guía de Caucasia" a la izquierda de Hilo, que
+ *   crece con la pantalla, y un susurro contextual ARRIBA de Hilo (prop `screen`) que se esconde a los 5 s.
+ * - Panel, Brújula en dos fases: Fase 1 (HiloWelcome), bienvenida con el saludo por la hora y el botón
+ *   "Entrar a navegación circular"; Fase 2 (HiloRing), anillo de cuatro hebras trenzadas con los cuatro
+ *   destinos como nudos a las 10, 2, 8 y 4 en punto. Abrir desde el lanzador empieza siempre en la Fase 1;
+ *   "Volver a Brújula" desde el chat regresa a la fase en la que estaba.
+ * - En móvil el panel es una hoja a pantalla completa que sigue al visualViewport (el teclado no tapa el
+ *   campo ni los mensajes; con poco alto, Hilo y el anillo se reducen).
  * - Chat Turístico: reglas por palabras clave contra las publicaciones reales (prop
  *   `publications`), sin IA ni API externa. Si encuentra algo responde con una mini-tarjeta
  *   y píldoras de seguimiento; si no, lo dice sin inventar.
@@ -24,7 +27,12 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Icon from './Icon.jsx';
+import HiloLauncher from './hilo/HiloLauncher.jsx';
+import HiloRing from './hilo/HiloRing.jsx';
+import HiloWelcome from './hilo/HiloWelcome.jsx';
+import { POSE_BY_NODE, REST_POSE, WELCOME_QUESTION, greetingFor, poseSrc, preloadPoses } from './hilo/hiloLook.js';
 import { KIND_LABELS } from '../utils/constants.js';
 import { branchLabel, branchSlug, isActiveKey } from '../utils/culturalBranches.js';
 import { onHiloReaction } from '../utils/hiloBus.js';
@@ -35,22 +43,17 @@ const CHAT_KEY = 'tejido_hilo_chat_v1';
 const MAX_STORED_MESSAGES = 30;
 
 /**
- * Brújula: los 4 destinos (nudos del telar).
- * [clave, etiqueta, apoyo, hash, icono, color, pose]
+ * Brújula: los 4 destinos (nudos del anillo), en el orden del reloj: 10, 2, 8 y 4 en punto.
+ * color: hebra y borde del nudo; text: tono de texto de la paleta (>= 4.5:1 sobre crema) para el titulo curvo
+ * y el icono. La pose de cada nudo vive en components/hilo/hiloLook.js (POSE_BY_NODE).
  */
 const COMPASS = [
-  ['mapa', 'Recorrer Caucasia', 'El mapa vivo', 'mapa', 'compass', 'var(--river)', 'hilo-senala.png'],
-  ['plan', 'Encontrar un plan', 'Eventos y agenda', 'agenda', 'calendar', 'var(--orange)', 'hilo-descubre.png'],
-  ['gente', 'Conocer gente y talento', 'Quiénes mueven el territorio', 'talento', 'people', '#276749', 'hilo-lee.png'],
-  ['oportunidades', 'Convocatorias', 'Oportunidades abiertas', 'oportunidades', 'seal', '#b8860b', 'hilo-celebra.png'],
+  { key: 'mapa', label: 'Recorrer Caucasia', sub: 'El mapa vivo', hash: 'mapa', icon: 'compass', color: '#1d8fa3', text: '#1a7e8f', clock: 10 },
+  { key: 'agenda', label: 'Encontrar un plan', sub: 'Eventos y agenda', hash: 'agenda', icon: 'calendar', color: '#d85b36', text: '#a44727', clock: 2 },
+  { key: 'oportunidades', label: 'Convocatorias', sub: 'Oportunidades abiertas', hash: 'oportunidades', icon: 'seal', color: '#d4a843', text: '#7a5c12', clock: 8 },
+  { key: 'talento', label: 'Conocer gente y talento', sub: 'Quiénes mueven el territorio', hash: 'talento', icon: 'people', color: '#173f36', text: '#173f36', clock: 4 },
 ];
-// Posición de cada nudo sobre el arco tejido (escritorio y móvil comparten proporciones).
-const KNOT_POSITIONS = [
-  'left-[4%] top-[15%]',
-  'left-[20%] top-[3%]',
-  'right-[20%] top-[3%]',
-  'right-[4%] top-[15%]',
-];
+// La posición de cada nudo es su `clock` (antes KNOT_POSITIONS): HiloRing la convierte en el punto del anillo.
 // Acciones secundarias, más discretas que los nudos. [etiqueta, hash, icono, pose]
 const SECONDARY = [
   ['Mis guardados', 'guardadas', 'bookmark', 'hilo-lee.png'],
@@ -114,16 +117,6 @@ const STARTERS = {
   ],
 };
 const startersFor = (screen) => STARTERS[screen] || STARTERS.default;
-
-/**
- * Saludos de Hilo según la hora del día.
- */
-function getGreeting() {
-  const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) return '¡Buenos días! Soy Hilo. ';
-  if (hour >= 12 && hour < 18) return '¡Buenas tardes! Soy Hilo. ';
-  return '¡Buenas noches! Soy Hilo. ';
-}
 
 /**
  * Mensajes reactivos de Hilo según la acción del usuario.
@@ -434,12 +427,17 @@ function StarterChips({ items, onPick }) {
 export default function HiloAssistant({ publications = [], screen = '' }) {
   /** Si el panel de Hilo está abierto */
   const [open, setOpen] = useState(false);
-  /** Vista del panel: el telar (destinos) o el Chat Turístico */
+  /** Vista del panel: la Brújula (destinos) o el Chat Turístico */
   const [view, setView] = useState('brujula');
+  /** Fase de la Brújula: bienvenida (Fase 1) o anillo (Fase 2). Se conserva al ir y volver del chat. */
+  const [phase, setPhase] = useState('bienvenida');
+  /** Alto visible en móvil (visualViewport): la hoja sigue al teclado */
+  const [viewport, setViewport] = useState(null);
+  const reduceMotion = useReducedMotion();
   /** Pose actual de Hilo (imagen PNG) */
-  const [pose, setPose] = useState('hilo-saluda.png');
+  const [pose, setPose] = useState(REST_POSE);
   /** Mensaje actual de Hilo (el susurro del lanzador) */
-  const [message, setMessage] = useState(`${getGreeting()}${whisperFor(screen)}`);
+  const [message, setMessage] = useState(() => `${greetingFor()}${whisperFor(screen)}`);
   /** Si el susurro está visible (se esconde solo a los 5 s) */
   const [whisperVisible, setWhisperVisible] = useState(true);
   /** Texto del input de búsqueda */
@@ -474,7 +472,7 @@ export default function HiloAssistant({ publications = [], screen = '' }) {
       idleMessageRef.current = true;
       setMessage(pickRandom(REACTIVE_MESSAGES.idle));
       setPose('hilo-piensa.png');
-      setTimeout(() => setPose('hilo-saluda.png'), 5200);
+      setTimeout(() => setPose(REST_POSE), 5200);
     }, 10000); // Revisar cada 10 segundos
 
     return () => clearInterval(interval);
@@ -521,7 +519,7 @@ export default function HiloAssistant({ publications = [], screen = '' }) {
     if (!open) {
       setMessage(text);
       setPose(nextPose);
-      setTimeout(() => setPose('hilo-saluda.png'), 5200);
+      setTimeout(() => setPose(REST_POSE), 5200);
       return;
     }
     if (view === 'chat') {
@@ -545,9 +543,32 @@ export default function HiloAssistant({ publications = [], screen = '' }) {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
-  // Al abrir, el foco entra en el panel (lectores de pantalla y teclado).
+  // Al abrir, el foco entra en el panel (lectores de pantalla y teclado) y se precargan las poses.
   useEffect(() => {
-    if (open) panelRef.current?.focus();
+    if (!open) return;
+    preloadPoses();
+    panelRef.current?.focus();
+  }, [open]);
+
+  // Móvil: la hoja ocupa el alto VISIBLE (visualViewport), así el teclado virtual no tapa el campo ni los
+  // mensajes. Con poco alto (teclado abierto, pantallas bajas) Hilo y el anillo se reducen.
+  useEffect(() => {
+    if (!open) return undefined;
+    const vv = window.visualViewport;
+    const update = () => setViewport({
+      height: vv ? vv.height : window.innerHeight,
+      top: vv ? vv.offsetTop : 0,
+      mobile: window.innerWidth <= 600,
+    });
+    update();
+    vv?.addEventListener('resize', update);
+    vv?.addEventListener('scroll', update);
+    window.addEventListener('resize', update);
+    return () => {
+      vv?.removeEventListener('resize', update);
+      vv?.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, [open]);
 
   // Limpieza de temporizadores al desmontar.
@@ -569,7 +590,7 @@ export default function HiloAssistant({ publications = [], screen = '' }) {
   function close() {
     setOpen(false);
     setView('brujula');
-    setPose('hilo-saluda.png');
+    setPose(REST_POSE);
     setMessage('Aquí estaré cuando me necesites.');
   }
 
@@ -676,7 +697,7 @@ export default function HiloAssistant({ publications = [], screen = '' }) {
     try { sessionStorage.removeItem(CHAT_KEY); } catch { /* storage bloqueado */ }
     setTyping(false);
     setView('brujula');
-    setPose('hilo-saluda.png');
+    setPose(REST_POSE);
   }
 
   /**
@@ -697,8 +718,61 @@ export default function HiloAssistant({ publications = [], screen = '' }) {
     }
   }
 
-  const whisperShown = !open && whisperVisible && message;
+  const whisperShown = !open && whisperVisible && Boolean(message);
   const starters = startersFor(screen);
+  const welcome = `${greetingFor()}${WELCOME_QUESTION}`;
+  const compact = Boolean(viewport && viewport.height < 560);
+  const sheetStyle = viewport?.mobile ? { top: viewport.top, height: viewport.height } : undefined;
+  const panelMotion = reduceMotion
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.12 } }
+    : { initial: { opacity: 0, scale: 0.9 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 0.92 }, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } };
+  const stepMotion = reduceMotion
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.1 } }
+    : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -6 }, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } };
+  const messageMotion = reduceMotion ? {} : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.22, ease: 'easeOut' } };
+  const step = view === 'chat' ? 'chat' : phase;
+
+  function openPanel() {
+    setOpen(true);
+    setView('brujula');
+    setPhase('bienvenida');
+    setMessage('');
+    setPose(REST_POSE);
+    recordInteraction();
+  }
+
+  const suggestions = (
+    <>
+      <p className="m-0 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-muted">
+        <span className="h-px flex-1 bg-line" aria-hidden="true" />
+        Hilo te sugiere
+        <span className="h-px flex-1 bg-line" aria-hidden="true" />
+      </p>
+      <div className="mt-2.5">
+        <StarterChips items={starters} onPick={runStarter} />
+      </div>
+      {reactionNote && (
+        <p className="mt-3 mb-0 rounded-[14px] border border-[rgba(29,143,163,.25)] bg-[rgba(29,143,163,.08)] py-2 px-3 font-display text-[13px] italic leading-[1.3] text-ink motion-safe:animate-[hilo-whisper_.35s_ease-out]" aria-live="polite">
+          {reactionNote}
+        </p>
+      )}
+      <div className="mt-3.5 flex flex-wrap gap-2">
+        {SECONDARY.map(([label, hash, icon, nextPose]) => (
+          <button
+            key={hash}
+            type="button"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[rgba(138,79,125,.25)] bg-cream py-2 px-3.5 text-[12px] font-bold text-purple transition-colors duration-200 hover:border-purple focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            onClick={() => goTo(hash, nextPose)}
+          >
+            <Icon name={icon} className="size-3.5" strokeWidth={1.8} /> {label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-5 mb-0 text-center font-display text-[12px] italic leading-[1.35] text-muted">
+        Cada conversación teje un hilo nuevo en el Bajo Cauca.
+      </p>
+    </>
+  );
 
   return (
     <section
@@ -706,260 +780,194 @@ export default function HiloAssistant({ publications = [], screen = '' }) {
       className={`fixed right-[18px] z-70 font-sans max600:right-2 ${screen === 'talento-perfil' ? 'bottom-3 max768:bottom-[96px]' : 'bottom-[calc(var(--barra-inferior,0px)+12px)] max600:bottom-[calc(var(--barra-inferior,0px)+8px)]'}`}
       aria-label="Asistente virtual de TEJIDO"
     >
-      {/* Lanzador: cápsula + Hilo a su derecha, y el susurro a la izquierda de ambos */}
       {!open && (
-        <div className="relative flex items-end">
-          {whisperShown && (
-            <button
-              type="button"
-              className="absolute right-full bottom-1 mr-6 w-[min(250px,calc(100vw-236px))] cursor-pointer rounded-[20px] rounded-br-[6px] border-[1.5px] border-gold bg-[#fffdf8] py-3 px-4 text-left font-display text-[14px] italic leading-[1.35] text-ink [box-shadow:0_14px_34px_rgba(23,58,49,.16)] motion-safe:animate-[hilo-whisper_.35s_ease-out]"
-              onClick={() => setWhisperVisible(false)}
-              aria-label={`Hilo dice: ${message}. Tocar para ocultar`}
-            >
-              {message}
-            </button>
-          )}
-          <button
-            ref={launcherRef}
-            className="group flex cursor-pointer items-end border-0 bg-transparent p-0"
-            type="button"
-            onClick={() => {
-              setOpen(true);
-              setView('brujula');
-              setMessage('');
-              setPose('hilo-saluda.png');
-              recordInteraction();
-            }}
-            aria-label="Hablar con Hilo, guía de Caucasia"
-          >
-            <span className="mb-1.5 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-ink py-2.5 pr-5 pl-4 text-[13px] font-bold text-white [box-shadow:0_10px_24px_rgba(23,58,49,.28)] transition-colors duration-200 group-hover:bg-ink-deep">
-              <span className="relative flex size-2.5" aria-hidden="true">
-                <span className="absolute inset-0 rounded-full bg-river opacity-60 motion-safe:animate-ping" />
-                <span className="relative size-2.5 rounded-full bg-river" />
-              </span>
-              Habla con Hilo<span className="text-white/70 max600:hidden">· Guía de Caucasia</span>
-            </span>
-            <img
-              className="relative z-1 -ml-4 h-[104px] w-[86px] object-contain [filter:drop-shadow(0_8px_10px_rgba(23,58,49,.2))] motion-safe:animate-[hilo-float_3.4s_ease-in-out_infinite] max600:-ml-3 max600:h-[80px] max600:w-[66px]"
-              src={`/images/hilo/${pose}`}
-              alt=""
-              aria-hidden="true"
-            />
-          </button>
-        </div>
+        <HiloLauncher
+          pose={pose}
+          message={message}
+          whisperShown={whisperShown}
+          onHideWhisper={() => setWhisperVisible(false)}
+          onOpen={openPanel}
+          onPreload={preloadPoses}
+          launcherRef={launcherRef}
+        />
       )}
 
-      {/* Panel de conversación abierto */}
-      {open && (
-        <aside
-          ref={panelRef}
-          tabIndex={-1}
-          onKeyDown={trapFocus}
-          className="fixed bottom-[18px] right-[18px] flex flex-col h-[min(730px,calc(100dvh-36px))] w-[min(510px,calc(100vw-36px))] overflow-hidden bg-[#fffaf0] border border-[rgba(23,58,49,.14)] rounded-[32px] outline-none [box-shadow:0_30px_90px_rgba(23,58,49,.32)] max600:inset-1.5 max600:w-auto max600:rounded-[25px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Conversación con Hilo"
-        >
-          {/* Barra superior */}
-          <div className="relative flex shrink-0 items-center gap-2 bg-ink py-2.5 pr-3 pl-4 text-white">
-            {view === 'chat' ? (
-              <button
-                type="button"
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-[rgba(255,255,255,.14)] py-1.5 px-3 text-[12px] font-bold text-white hover:bg-[rgba(255,255,255,.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                onClick={() => { setView('brujula'); setPose('hilo-saluda.png'); }}
-              >
-                <Icon name="arrow-left" className="size-3.5" strokeWidth={2} /> Volver a Brújula
-              </button>
-            ) : (
-              <>
-                <span className="relative flex size-2 shrink-0" aria-hidden="true">
-                  <span className="absolute inset-0 rounded-full bg-river opacity-60 motion-safe:animate-ping" />
-                  <span className="relative size-2 rounded-full bg-river" />
-                </span>
-                <span className="min-w-0 flex-1 truncate text-[11px] font-extrabold uppercase tracking-[.13em] text-white/80">
-                  Hilo está contigo · Descubre Caucasia
-                </span>
-              </>
-            )}
-            <button
-              className="ml-auto grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[rgba(255,255,255,.16)] text-[20px] leading-none text-white hover:bg-[rgba(255,255,255,.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              type="button"
-              onClick={close}
-              aria-label="Cerrar asistente"
-            >
-              &times;
-            </button>
-          </div>
-
-          {/* Telar: Hilo protagonista y los cuatro nudos conectados por hilos */}
-          {view === 'brujula' ? (
-            <div className="relative h-[352px] shrink-0 overflow-hidden bg-[linear-gradient(180deg,#cde5d5_0%,#e7efe2_72%,#f7f0e1_100%)] max600:h-[330px]">
-              <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                {/* Arco que une los cuatro nudos */}
-                <path d="M4 22 C 18 6, 34 4, 50 4 C 66 4, 82 6, 96 22" fill="none" stroke="var(--gold)" strokeWidth="1.4" strokeDasharray="2.5 2.5" vectorEffect="non-scaling-stroke" opacity=".75" />
-                {/* Hilos que nacen de la mano de Hilo */}
-                <path d="M50 86 C 36 62, 20 44, 10 24" fill="none" stroke="var(--river)" strokeWidth="1" strokeDasharray="1.5 2.5" vectorEffect="non-scaling-stroke" opacity=".45" />
-                <path d="M50 86 C 40 56, 36 30, 30 12" fill="none" stroke="var(--orange)" strokeWidth="1" strokeDasharray="1.5 2.5" vectorEffect="non-scaling-stroke" opacity=".4" />
-                <path d="M50 86 C 60 56, 64 30, 70 12" fill="none" stroke="#276749" strokeWidth="1" strokeDasharray="1.5 2.5" vectorEffect="non-scaling-stroke" opacity=".35" />
-                <path d="M50 86 C 64 62, 80 44, 90 24" fill="none" stroke="var(--gold)" strokeWidth="1" strokeDasharray="1.5 2.5" vectorEffect="non-scaling-stroke" opacity=".5" />
-              </svg>
-
-              {COMPASS.map(([key, label, sub, hash, icon, color, nextPose], index) => (
+      {/* Panel: se abre desde el lanzador (escalado y fundido con origen abajo a la derecha) */}
+      <AnimatePresence>
+        {open && (
+          <motion.aside
+            key="panel"
+            ref={panelRef}
+            tabIndex={-1}
+            onKeyDown={trapFocus}
+            className="fixed bottom-[18px] right-[18px] flex h-[min(730px,calc(100dvh-36px))] w-[min(510px,calc(100vw-36px))] flex-col overflow-hidden rounded-[32px] border border-[rgba(23,58,49,.14)] bg-[#fffaf0] outline-none [box-shadow:0_30px_90px_rgba(23,58,49,.32)] max600:inset-x-0 max600:top-0 max600:bottom-auto max600:h-dvh max600:w-auto max600:rounded-none max600:border-0"
+            style={{ transformOrigin: 'bottom right', ...sheetStyle }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Conversación con Hilo"
+            data-hilo-panel={step}
+            data-compacto={compact || undefined}
+            {...panelMotion}
+          >
+            {/* Barra superior */}
+            <div className="relative flex shrink-0 items-center gap-2 bg-ink py-2.5 pr-3 pl-4 text-white">
+              {view === 'chat' ? (
                 <button
-                  key={key}
                   type="button"
-                  className={`group absolute z-[2] flex w-[92px] cursor-pointer flex-col items-center border-0 bg-transparent p-0 text-center max600:w-[76px] ${KNOT_POSITIONS[index]}`}
-                  style={{ '--accent': color }}
-                  title={sub}
-                  aria-label={`${label}. ${sub}`}
-                  onMouseEnter={() => setPose(nextPose)}
-                  onFocus={() => setPose(nextPose)}
-                  onMouseLeave={() => setPose('hilo-saluda.png')}
-                  onBlur={() => setPose('hilo-saluda.png')}
-                  onClick={() => goTo(hash, nextPose)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-[rgba(255,255,255,.14)] py-1.5 px-3 text-[12px] font-bold text-white hover:bg-[rgba(255,255,255,.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  onClick={() => { setView('brujula'); setPose(REST_POSE); }}
+                  data-volver-brujula
                 >
-                  <span className="relative grid size-12 place-items-center rounded-full border-[1.5px] border-[var(--accent)] bg-[#fffdf8] text-[var(--accent)] [box-shadow:0_8px_18px_rgba(23,58,49,.12)] transition-transform duration-200 group-hover:-translate-y-1 group-focus-visible:-translate-y-1 max600:size-10">
-                    <span className="absolute -inset-1 rounded-full border border-[var(--accent)] opacity-0 transition-opacity duration-200 group-hover:opacity-70 group-focus-visible:opacity-70" aria-hidden="true" />
-                    <Icon name={icon} className="size-[22px] max600:size-5" strokeWidth={1.7} />
-                  </span>
-                  <span className="mt-1.5 text-[11px] font-extrabold leading-[1.15] text-ink max600:text-[10px]">{label}</span>
+                  <Icon name="arrow-left" className="size-3.5" strokeWidth={2} /> Volver a Brújula
                 </button>
-              ))}
-
-              <img
-                className="absolute bottom-[62px] left-1/2 z-[1] h-[178px] w-[144px] -translate-x-1/2 object-contain [filter:drop-shadow(0_10px_12px_rgba(23,58,49,.18))] motion-safe:animate-[hilo-float_3.4s_ease-in-out_infinite] max600:bottom-[58px] max600:h-[146px] max600:w-[120px]"
-                src={`/images/hilo/${pose}`}
-                alt="Hilo, guía de TEJIDO"
-              />
-
-              <p className="absolute inset-x-4 bottom-3 z-[2] m-0 rounded-[16px] rounded-br-[5px] border-[1.5px] border-gold bg-[#fffdf8] py-2.5 px-4 text-center font-display text-[14px] italic leading-[1.3] text-ink [box-shadow:0_12px_26px_rgba(23,58,49,.14)] max600:text-[13px]">
-                {getGreeting()}¿Qué quieres descubrir hoy?
-              </p>
+              ) : (
+                <>
+                  <span className="relative flex size-2 shrink-0" aria-hidden="true">
+                    <span className="absolute inset-0 rounded-full bg-river opacity-60 motion-safe:animate-ping" />
+                    <span className="relative size-2 rounded-full bg-river" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-[11px] font-extrabold uppercase tracking-[.13em] text-white/80">
+                    Hilo está contigo · Descubre Caucasia
+                  </span>
+                </>
+              )}
+              <button
+                className="ml-auto grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[rgba(255,255,255,.16)] text-[20px] leading-none text-white hover:bg-[rgba(255,255,255,.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                type="button"
+                onClick={close}
+                aria-label="Cerrar asistente"
+              >
+                &times;
+              </button>
             </div>
-          ) : (
-            // En el chat, Hilo sigue presente en escritorio; en móvil cede el espacio.
-            <div className="flex shrink-0 items-end gap-3 border-b border-b-[rgba(23,58,49,.1)] bg-[#cde5d5] px-5 pt-2 max600:hidden">
-              <img
-                className="h-[78px] w-[64px] shrink-0 object-contain object-bottom [filter:drop-shadow(0_8px_10px_rgba(23,58,49,.16))]"
-                src={`/images/hilo/${pose}`}
-                alt="Hilo, guía de TEJIDO"
-              />
-              <p className="m-0 pb-3 text-[13px] font-bold leading-[1.3] text-ink">
-                Pregúntame por planes, comida, música o lugares.
-              </p>
-            </div>
-          )}
 
-          {/* Cuerpo: telar (chips) o Chat Turístico */}
-          <div className="min-h-0 flex-1 overflow-auto bg-[#fffaf0] pt-4 px-[18px] pb-3">
-            {view === 'brujula' ? (
-              <div>
-                <p className="m-0 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-muted">
-                  <span className="h-px flex-1 bg-line" aria-hidden="true" />
-                  Hilo te sugiere
-                  <span className="h-px flex-1 bg-line" aria-hidden="true" />
-                </p>
-                <div className="mt-2.5">
-                  <StarterChips items={starters} onPick={runStarter} />
-                </div>
-
-                {reactionNote && (
-                  <p className="mt-3 mb-0 rounded-[14px] border border-[rgba(29,143,163,.25)] bg-[rgba(29,143,163,.08)] py-2 px-3 font-display text-[13px] italic leading-[1.3] text-ink motion-safe:animate-[hilo-whisper_.35s_ease-out]" aria-live="polite">
-                    {reactionNote}
-                  </p>
-                )}
-
-                <div className="mt-3.5 flex flex-wrap gap-2">
-                  {SECONDARY.map(([label, hash, icon, nextPose]) => (
-                    <button
-                      key={hash}
-                      type="button"
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[rgba(138,79,125,.25)] bg-cream py-2 px-3.5 text-[12px] font-bold text-purple transition-colors duration-200 hover:border-purple focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                      onClick={() => goTo(hash, nextPose)}
-                    >
-                      <Icon name={icon} className="size-3.5" strokeWidth={1.8} /> {label}
-                    </button>
-                  ))}
-                </div>
-
-                <p className="mt-5 mb-0 text-center font-display text-[12px] italic leading-[1.35] text-muted">
-                  Cada conversación teje un hilo nuevo en el Bajo Cauca.
+            {/* En el chat, Hilo sigue presente en escritorio; en móvil (o con poco alto) cede el espacio. */}
+            {view === 'chat' && !compact && (
+              <div className="flex shrink-0 items-end gap-3 border-b border-b-[rgba(23,58,49,.1)] bg-[#cde5d5] px-5 pt-2 max600:hidden">
+                <img className="h-[78px] w-[64px] shrink-0 object-contain object-bottom [filter:drop-shadow(0_8px_10px_rgba(23,58,49,.16))]" src={poseSrc(pose)} alt="Hilo, guía de TEJIDO" />
+                <p className="m-0 pb-3 text-[13px] font-bold leading-[1.3] text-ink">
+                  Pregúntame por planes, comida, música o lugares.
                 </p>
               </div>
-            ) : (
-              <div aria-live="polite" role="log" aria-label="Conversación con Hilo">
-                {conversation.length === 0 && !typing && (
-                  <div className="mb-3">
-                    <p className="m-0 mb-2.5 text-[13px] text-muted">Escribe abajo o empieza con una idea:</p>
-                    <StarterChips items={starters} onPick={runStarter} />
-                  </div>
-                )}
-                {conversation.length > 0 && (
-                  <div className="mb-2 flex justify-end">
-                    <button
-                      type="button"
-                      className="cursor-pointer border-0 bg-transparent p-0 text-[11px] font-bold text-muted underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                      onClick={resetChat}
-                    >
-                      Empezar de nuevo
-                    </button>
-                  </div>
-                )}
-                {conversation.map((item, index) => (item.type === 'user' ? (
-                  <p key={index} className="mt-0 mb-2.5 ml-auto max-w-[85%] w-fit rounded-[16px] rounded-br-[5px] bg-ink py-2.5 px-[13px] text-[13px] leading-[1.45] text-white">{item.text}</p>
-                ) : (
-                  <div key={index} className="mb-3.5 flex items-start gap-2">
-                    <img className="mt-0.5 h-10 w-[34px] shrink-0 object-contain object-top" src={`/images/hilo/${item.pose}`} alt="" aria-hidden="true" />
-                    <div className="min-w-0 max-w-[85%]">
-                      <p className="m-0 rounded-[16px] rounded-tl-[5px] border border-line bg-white py-2.5 px-[13px] text-[13px] leading-[1.45] text-ink">{item.text}</p>
-                      {item.publication && <HiloMiniCard publication={item.publication} onNavigate={() => { recordInteraction(); setOpen(false); setView('brujula'); }} />}
-                      {!typing && index === conversation.length - 1 && item.follow?.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {item.follow.map((pill) => (
-                            <button key={pill.label} type="button" className="cursor-pointer rounded-full border border-gold bg-[rgba(212,168,67,.12)] py-1.5 px-3 text-[12px] font-bold text-[#7a5c12] transition-colors duration-200 hover:bg-[rgba(212,168,67,.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" onClick={() => follow(pill, item)}>
-                              {pill.label}
-                            </button>
-                          ))}
+            )}
+
+            {/* Cuerpo: Fase 1, Fase 2 o el Chat Turístico (transición suave entre ellos) */}
+            <div className="min-h-0 flex-1 overflow-auto bg-[#fffaf0] px-[18px] pt-4 pb-3 max600:px-3" data-hilo-cuerpo>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={step} {...stepMotion}>
+                  {step === 'bienvenida' && (
+                    <>
+                      <HiloWelcome greeting={welcome} compact={compact} onEnterRing={() => { recordInteraction(); setPhase('anillo'); }} />
+                      <div className="mt-4">{suggestions}</div>
+                    </>
+                  )}
+
+                  {step === 'anillo' && (
+                    <div className="grid gap-3" data-hilo-fase-anillo>
+                      <div className={compact ? 'mx-auto w-full max-w-[230px]' : ''}>
+                        <HiloRing nodes={COMPASS} onGo={(node) => goTo(node.hash, POSE_BY_NODE[node.key])} />
+                      </div>
+                      <p className="relative m-0 mx-auto max-w-[340px] rounded-[18px] border-[1.5px] border-gold bg-[#fffdf8] py-2.5 px-4 text-center font-display text-[14px] italic leading-[1.35] text-ink" data-hilo-saludo>
+                        {welcome}
+                      </p>
+                      {reactionNote && (
+                        <p className="m-0 rounded-[14px] border border-[rgba(29,143,163,.25)] bg-[rgba(29,143,163,.08)] py-2 px-3 font-display text-[13px] italic leading-[1.3] text-ink" aria-live="polite">{reactionNote}</p>
+                      )}
+                      {/* Fila de chips que se desplaza en horizontal, sin barra visible */}
+                      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Hilo te sugiere" data-fila-chips>
+                        {starters.map((item) => (
+                          <button key={item.label} type="button" onClick={() => runStarter(item)}
+                            className="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-gold bg-[rgba(212,168,67,.12)] py-1.5 px-3 text-[12px] font-bold text-[#7a5c12] transition-colors duration-200 hover:bg-[rgba(212,168,67,.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+                            {item.label}
+                          </button>
+                        ))}
+                        {SECONDARY.map(([label, hash, icon, nextPose]) => (
+                          <button key={hash} type="button" onClick={() => goTo(hash, nextPose)}
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(138,79,125,.25)] bg-cream py-1.5 px-3 text-[12px] font-bold text-purple transition-colors duration-200 hover:border-purple focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+                            <Icon name={icon} className="size-3.5" strokeWidth={1.8} /> {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {step === 'chat' && (
+                    <div aria-live="polite" role="log" aria-label="Conversación con Hilo">
+                      {conversation.length === 0 && !typing && (
+                        <div className="mb-3">
+                          <p className="m-0 mb-2.5 text-[13px] text-muted">Escribe abajo o empieza con una idea:</p>
+                          <StarterChips items={starters} onPick={runStarter} />
                         </div>
                       )}
+                      {conversation.length > 0 && (
+                        <div className="mb-2 flex justify-end">
+                          <button
+                            type="button"
+                            className="cursor-pointer border-0 bg-transparent p-0 text-[11px] font-bold text-muted underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                            onClick={resetChat}
+                          >
+                            Empezar de nuevo
+                          </button>
+                        </div>
+                      )}
+                      {conversation.map((item, index) => (item.type === 'user' ? (
+                        <motion.p key={index} className="mt-0 mb-2.5 ml-auto w-fit max-w-[85%] rounded-[16px] rounded-br-[5px] bg-ink py-2.5 px-[13px] text-[13px] leading-[1.45] text-white" data-mensaje="usuario" {...messageMotion}>{item.text}</motion.p>
+                      ) : (
+                        <motion.div key={index} className="mb-3.5 flex items-start gap-2" data-mensaje="hilo" {...messageMotion}>
+                          <img className="mt-0.5 h-10 w-[34px] shrink-0 object-contain object-top" src={poseSrc(item.pose)} alt="" aria-hidden="true" />
+                          <div className="min-w-0 max-w-[85%]">
+                            <p className="m-0 rounded-[16px] rounded-tl-[5px] border border-line bg-white py-2.5 px-[13px] text-[13px] leading-[1.45] text-ink">{item.text}</p>
+                            {item.publication && <HiloMiniCard publication={item.publication} onNavigate={() => { recordInteraction(); setOpen(false); setView('brujula'); }} />}
+                            {!typing && index === conversation.length - 1 && item.follow?.length > 0 && (
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {item.follow.map((pill) => (
+                                  <button key={pill.label} type="button" className="cursor-pointer rounded-full border border-gold bg-[rgba(212,168,67,.12)] py-1.5 px-3 text-[12px] font-bold text-[#7a5c12] transition-colors duration-200 hover:bg-[rgba(212,168,67,.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" onClick={() => follow(pill, item)}>
+                                    {pill.label}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </motion.div>
+                      )))}
+                      {typing && (
+                        <motion.div className="mb-3.5 flex items-start gap-2" aria-label="Hilo está escribiendo" data-escribiendo {...messageMotion}>
+                          <img className="mt-0.5 h-10 w-[34px] shrink-0 object-contain object-top" src={poseSrc('hilo-piensa.png')} alt="" aria-hidden="true" />
+                          <div className="flex items-center gap-1.5 rounded-[16px] rounded-tl-[5px] border border-line bg-white py-3 px-[13px]">
+                            <span className="size-1.5 rounded-full bg-muted motion-safe:animate-bounce" />
+                            <span className="size-1.5 rounded-full bg-muted motion-safe:animate-bounce [animation-delay:.15s]" />
+                            <span className="size-1.5 rounded-full bg-muted motion-safe:animate-bounce [animation-delay:.3s]" />
+                          </div>
+                        </motion.div>
+                      )}
+                      <div ref={chatEndRef} />
                     </div>
-                  </div>
-                )))}
-                {typing && (
-                  <div className="mb-3.5 flex items-start gap-2" aria-label="Hilo está escribiendo">
-                    <img className="mt-0.5 h-10 w-[34px] shrink-0 object-contain object-top" src="/images/hilo/hilo-piensa.png" alt="" aria-hidden="true" />
-                    <div className="flex items-center gap-1.5 rounded-[16px] rounded-tl-[5px] border border-line bg-white py-3 px-[13px]">
-                      <span className="size-1.5 rounded-full bg-muted motion-safe:animate-bounce" />
-                      <span className="size-1.5 rounded-full bg-muted motion-safe:animate-bounce [animation-delay:.15s]" />
-                      <span className="size-1.5 rounded-full bg-muted motion-safe:animate-bounce [animation-delay:.3s]" />
-                    </div>
-                  </div>
-                )}
-                <div ref={chatEndRef} />
-              </div>
-            )}
-          </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
 
-          {/* Chat Turístico: al tocarlo, el panel pasa a la vista de conversación */}
-          <form className="flex shrink-0 gap-2 bg-[#fffaf0] border-t border-t-line pt-3 px-4 pb-4" onSubmit={sendMessage}>
-            <label className="sr-only" htmlFor="hilo-input">
-              Chat Turístico: pregúntale a Hilo
-            </label>
-            <input
-              className="flex-1 min-w-0 bg-white border border-line rounded-[999px] font-sans text-[16px] outline-0 py-[13px] px-5 focus:border-ink"
-              id="hilo-input"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onFocus={() => setView('chat')}
-              placeholder="Chat Turístico: ¿qué buscas?"
-              autoComplete="off"
-            />
-            <button className="grid h-12 w-12 shrink-0 cursor-pointer place-items-center bg-ink border-0 rounded-[50%] text-white transition-colors duration-200 hover:bg-ink-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" type="submit" aria-label="Enviar">
-              <Icon name="send" className="size-5" strokeWidth={1.8} />
-            </button>
-          </form>
-        </aside>
-      )}
+            {/* Chat Turístico: al tocarlo, el panel pasa a la vista de conversación. Fijo abajo. */}
+            <form className="flex shrink-0 gap-2 border-t border-t-line bg-[#fffaf0] px-4 pt-3 pb-4 max600:px-3 max600:pb-3" onSubmit={sendMessage} data-hilo-campo>
+              <label className="sr-only" htmlFor="hilo-input">
+                Chat Turístico: pregúntale a Hilo
+              </label>
+              <input
+                className="min-w-0 flex-1 rounded-[999px] border border-line bg-white py-[13px] px-5 font-sans text-[16px] outline-0 focus:border-ink"
+                id="hilo-input"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onFocus={() => setView('chat')}
+                placeholder="Chat Turístico: ¿qué buscas?"
+                autoComplete="off"
+              />
+              <button className="grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-[50%] border-0 bg-ink text-white transition-colors duration-200 hover:bg-ink-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" type="submit" aria-label="Enviar">
+                <Icon name="send" className="size-5" strokeWidth={1.8} />
+              </button>
+            </form>
+          </motion.aside>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

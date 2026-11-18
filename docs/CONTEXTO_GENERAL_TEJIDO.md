@@ -246,9 +246,9 @@ territorial. Sin embargo, este contexto debe leerse con estas precisiones:
 - El módulo de colaboración y recompensas existe en backend, pero su pantalla
   de frontend ya no forma parte del recorrido actual.
 - El pasaporte se mide localmente por dispositivo.
-- Faltan las fotos de los seis municipios: cada una va en
-  `frontend/public/images/municipios/<slug>/portada.jpg` (las carpetas ya existen);
-  mientras tanto el mapa muestra el fondo crema de reserva donde deberían aparecer.
+- Las imágenes de los seis municipios (tarjeta del hub y portada) viven en Cloudinary
+  (`tejido/municipios/<slug>`) y se guardan en la tabla `municipality_images`; el admin las
+  cambia desde el dashboard (pestaña Municipios). Sin imagen se muestra el color sólido del municipio.
 - El despliegue público, dominio y contenerización siguen deliberadamente
   pendientes; el proyecto está orientado hoy al cierre de funcionalidades.
 - El directorio turístico (hoteles, restaurantes, puntos de interés) está

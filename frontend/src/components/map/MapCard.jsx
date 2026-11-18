@@ -86,7 +86,7 @@ export default function MapCard({ point, titleId, today, onClose, sheet = false,
       </div>
       <div className="grid gap-2.5 p-4">
         <PointChips point={point} today={today} />
-        <h2 id={titleId} className="m-0 font-sans text-[19px] font-extrabold leading-[1.2] [overflow-wrap:anywhere]">{point.title}</h2>
+        <h2 id={titleId} className="normal-case m-0 text-[19px] font-extrabold leading-[1.2] [overflow-wrap:anywhere]">{point.title}</h2>
         <WhenBlock when={when} />
         {point.location && (
           <p className="m-0 text-[15px] font-semibold leading-[1.4] text-[#3f514a] [overflow-wrap:anywhere]" data-direccion-tarjeta>

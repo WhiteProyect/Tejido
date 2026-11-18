@@ -7,6 +7,7 @@ import { MemoryCard, QuickFacts } from '../components/municipality/MunicipalityI
 import MunicipalityPeople from '../components/municipality/MunicipalityPeople.jsx';
 import MunicipalityPublications from '../components/municipality/MunicipalityPublications.jsx';
 import OtherMunicipalities from '../components/municipality/OtherMunicipalities.jsx';
+import { SkeletonCards } from '../components/Skeleton.jsx';
 import { BTN_INK_MD } from '../components/uiStyles.js';
 import { apiRequest } from '../utils/api.js';
 import { getMunicipality } from '../utils/municipalities.js';
@@ -18,18 +19,6 @@ import { pendingMorph } from '../utils/municipalityTransition.js';
 // Slug invalido -> #municipios. Al entrar o cambiar de municipio: arriba, titulo de la pestaña y foco
 // en el h1. Sigue montada al pasar de un municipio a otro (misma pantalla en App): la portada y los
 // datos llevan key={slug} para repetir su entrada en cascada.
-function Skeleton() {
-  return (
-    <div className="grid gap-5 motion-safe:animate-pulse" aria-hidden="true">
-      <div className="h-10 w-2/3 max-w-[420px] rounded-xl bg-[#ece4d6]" />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="h-[180px] rounded-2xl bg-[#f1ebe0]" />
-        <div className="h-[180px] rounded-2xl bg-[#f1ebe0]" />
-        <div className="h-[180px] rounded-2xl bg-[#f1ebe0]" />
-      </div>
-    </div>
-  );
-}
 
 export default function MunicipalityScreen({ slug, user }) {
   const municipality = getMunicipality(slug);
@@ -69,7 +58,7 @@ export default function MunicipalityScreen({ slug, user }) {
 
   return (
     <div className="mx-auto grid max-w-[1200px] gap-10 px-[5vw] pt-8 pb-24 max600:gap-8 max600:px-4">
-      <MunicipalityCover key={`portada-${slug}`} municipality={municipality} headingRef={headingRef} morphFrom={viaMorph ? morph.rect : null} />
+      <MunicipalityCover key={`portada-${slug}`} municipality={municipality} headingRef={headingRef} morphFrom={viaMorph ? morph.rect : null} morphRadius={viaMorph ? morph.radius : null} />
       <QuickFacts key={`datos-${slug}`} municipality={municipality} viaMorph={viaMorph} />
 
       {/* Desde el hub, el resto espera a que la portada termine de crecer (no se cruza con ella). */}
@@ -91,7 +80,7 @@ export default function MunicipalityScreen({ slug, user }) {
             <button type="button" className={BTN_INK_MD} onClick={retry}>Reintentar</button>
           </div>
         )}
-        {state.status === 'loading' && <Skeleton />}
+        {state.status === 'loading' && <SkeletonCards label="Cargando el municipio..." count={3} pills={0} columns={3} />}
         {ready && (
           <>
             <MunicipalityPublications key={slug} municipality={municipality} publications={state.data.publications || []} user={user} />

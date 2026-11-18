@@ -61,7 +61,7 @@ export default function AcceptInviteScreen({ token, onSuccess }) {
       >
         <Logo href={null} />
         <p className={`${EYEBROW} mt-[34px]`}>Invitación a TEJIDO</p>
-        <h1 className="m-0 font-sans text-[length:clamp(40px,5.5vw,64px)] font-bold leading-[.98] tracking-[-.055em]">
+        <h1 className="m-0 text-[length:clamp(40px,5.5vw,64px)] font-bold leading-[.98] tracking-[-.01em]">
           Activa tu<br /><em className="font-display italic font-bold text-purple">cuenta.</em>
         </h1>
         <p className="mt-5 mb-10 text-[16px] leading-[1.5] text-muted">Elige la contraseña con la que vas a entrar a TEJIDO.</p>

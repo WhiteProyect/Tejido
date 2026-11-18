@@ -1,5 +1,6 @@
-// Transicion hub (#municipios) -> municipio (#municipio/<slug>): la pildora pulsada se expande hasta
-// la portada del municipio.
+// Transicion hub (#municipios) -> municipio (#municipio/<slug>): la imagen de la tarjeta pulsada se expande
+// hasta la portada del municipio. options.radius (opcional): el borde de partida (la imagen de la tarjeta
+// tiene redondeadas solo las esquinas de arriba); sin el, el de una pildora.
 // No usa layoutId: en el mismo render React desmonta la pildora (sale de su pila de layoutId) antes
 // de montar la portada, y la portada ya no encuentra de donde crecer; para que convivieran, App
 // tendria que pasar TODAS las pantallas a AnimatePresence "popLayout". En su lugar, el hub guarda la
@@ -10,11 +11,11 @@
 const MORPH_TTL = 1200;
 let pending = null;
 
-export function startMorph(slug, rect) {
-  pending = { slug, rect, at: performance.now() };
+export function startMorph(slug, rect, options = {}) {
+  pending = { slug, rect, radius: options.radius || null, at: performance.now() };
 }
 
-// { slug, rect } de la transicion en curso, o null.
+// { slug, rect, radius } de la transicion en curso, o null.
 export function pendingMorph() {
   if (!pending) return null;
   if (performance.now() - pending.at > MORPH_TTL) {

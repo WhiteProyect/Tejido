@@ -37,7 +37,7 @@ export default function DatosTab({ artist, readOnly, onChanged }) {
       {!readOnly && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[rgba(216,91,54,.25)] p-5">
           <div className="min-w-0 flex-1 basis-[280px]">
-            <h3 className="m-0 font-sans text-[17px] font-bold text-ink">Archivar artista</h3>
+            <h3 className="m-0 text-[17px] font-bold text-ink">Archivar artista</h3>
             <p className="mt-1 mb-0 text-[14px] leading-[1.5] text-muted">Sale de la web pública y de {artist.moneystack === false ? 'Artistas' : 'Moneystack'}. Su contenido se conserva y puedes restaurarlo cuando quieras.</p>
           </div>
           <div className="flex flex-wrap gap-2">

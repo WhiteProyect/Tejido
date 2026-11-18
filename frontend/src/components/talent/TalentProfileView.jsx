@@ -180,7 +180,7 @@ export default function TalentProfileView({ talent, user, preview = false }) {
                 </div>
               )}
             </div>
-            <h1 className={`${talent.verified ? 'mt-10' : 'mt-5'} mb-0 text-center font-sans text-[30px] font-extrabold leading-[1.1] tracking-[-.03em] text-ink [overflow-wrap:anywhere]`}>{talent.name}</h1>
+            <h1 className={`normal-case ${talent.verified ? 'mt-10' : 'mt-5'} mb-0 text-center font-title font-bold text-[30px] leading-[1.1] tracking-[-.01em] text-ink [overflow-wrap:anywhere]`}>{talent.name}</h1>
             <p className={`${META} mt-1.5 text-center text-ink`}>{meta}</p>
             {talent.tagline && <p className="mt-3.5 mb-0 text-[17px] leading-[1.45] text-ink">{talent.tagline}</p>}
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
@@ -196,7 +196,7 @@ export default function TalentProfileView({ talent, user, preview = false }) {
             <div className="relative flex flex-col justify-center rounded-[4px] border border-[#e3d6bf] bg-[#f8efdd] p-7 [box-shadow:0_14px_30px_rgba(12,36,30,.16)] max1024:p-6">
               {!preview && <div className="absolute right-4 top-4"><Share talent={talent} menuAlign="right" /></div>}
               <p className={`${META} pr-10`}>{meta}</p>
-              <h1 className="mt-3 mb-0 font-sans text-[length:clamp(32px,3.4vw,46px)] font-extrabold leading-[1.08] tracking-[-.035em] text-ink [overflow-wrap:anywhere]">{talent.name}</h1>
+              <h1 className="normal-case mt-3 mb-0 font-title font-bold text-[length:clamp(32px,3.4vw,46px)] leading-[1.08] tracking-[-.01em] text-ink [overflow-wrap:anywhere]">{talent.name}</h1>
               {talent.verified && <div className="mt-4"><VerifiedBadge talent={talent} /></div>}
               {talent.tagline && <p className="mt-4 mb-0 text-[17px] leading-[1.5] text-ink">{talent.tagline}</p>}
               <div className="mt-6 flex flex-wrap items-center gap-2.5">

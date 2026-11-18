@@ -123,12 +123,12 @@ export default function ArtistDashboard({ slug }) {
   const latest = data?.latest || {};
 
   return (
-    <div className="grid grid-cols-[260px_1fr] min-h-screen bg-[#0a0a0a] text-[#e0e0e0] font-['JetBrains_Mono','DM_Sans',monospace,sans-serif] max768:grid-cols-[1fr]">
+    <div className="grid grid-cols-[260px_1fr] min-h-screen bg-[#0a0a0a] text-[#e0e0e0] font-['JetBrains_Mono','Cabinet_Grotesk',monospace,sans-serif] max768:grid-cols-[1fr]">
       <aside className="bg-[#0f0f0f] border-r border-r-[#1a1a1a] flex flex-col py-6 sticky top-0 h-screen max768:hidden">
         <div className="flex items-center gap-3 pt-0 px-5 pb-6 border-b border-b-[#1a1a1a]">
           <span className="w-9 h-9 bg-[#00ff88] text-[#0a0a0a] rounded-[8px] flex items-center justify-center font-extrabold text-[16px]">M</span>
           <div>
-            <h2 className="text-[16px]! font-bold text-white m-0 font-sans tracking-[-0.02em]!">Money Stack</h2>
+            <h2 className="text-[16px]! font-bold text-white m-0 tracking-[-.01em]!">Money Stack</h2>
             <p className="text-[11px] text-[#555] mt-0.5 mx-0 mb-0">Dashboard de carrera</p>
           </div>
         </div>
@@ -154,7 +154,7 @@ export default function ArtistDashboard({ slug }) {
 
       <main className="flex flex-col">
         <header className="flex items-center justify-between py-5 px-8 border-b border-b-[#1a1a1a] bg-[rgba(10,10,10,0.9)] backdrop-blur-[12px] sticky top-0 z-10">
-          <h1 className="text-[20px]! font-bold text-white m-0 font-sans">
+          <h1 className="text-[20px]! font-bold text-white m-0 ">
             {menuItems.find((m) => m.id === activeTab)?.label || 'Vista General'}
           </h1>
           <div className="flex items-center gap-2 text-[12px] text-[#00ff88]">
@@ -244,7 +244,7 @@ export default function ArtistDashboard({ slug }) {
           <div className={MS_CONTENT}>
             <div className="flex flex-col items-center justify-center py-20 px-5 text-center">
               <span className="text-[48px] mb-4">🚧</span>
-              <h3 className="text-[18px]! text-white mt-0 mx-0 mb-2! font-sans">Modulo en construccion</h3>
+              <h3 className="text-[18px]! text-white mt-0 mx-0 mb-2! ">Modulo en construccion</h3>
               <p className="text-[14px] text-[#555] m-0">Este modulo estara disponible proximamente.</p>
             </div>
           </div>

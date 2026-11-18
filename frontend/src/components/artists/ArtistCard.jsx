@@ -1,3 +1,4 @@
+import { TITLE_CARD } from '../uiStyles.js';
 import { useState } from 'react';
 import { TS } from '../territory/territoryStyles.js';
 import { cdnImage } from '../../utils/cloudinaryUrl.js';
@@ -58,7 +59,7 @@ export default function ArtistCard({ artist, layout = 'grid' }) {
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5 max-[1023px]:p-4">
         <SelloChip artist={artist} className="self-start" />
-        <h3 className="m-0 font-sans text-[21px] font-extrabold leading-[1.2] tracking-[-0.01em] [overflow-wrap:anywhere] max-[1023px]:text-[19px]">{artist.stage_name}</h3>
+        <h3 className={`normal-case ${TITLE_CARD} [overflow-wrap:anywhere]`}>{artist.stage_name}</h3>
         {meta && <p className="m-0 text-[15px] font-semibold leading-[1.4] text-[#3f514a]">{meta}</p>}
       </div>
     </a>

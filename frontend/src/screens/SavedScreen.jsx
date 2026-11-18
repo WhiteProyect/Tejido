@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import EmptyNote, { EMPTY_NOTE_ACTION } from '../components/EmptyNote.jsx';
 import Icon from '../components/Icon.jsx';
 import PublicationCard from '../components/PublicationCard.jsx';
+import { SkeletonPublications } from '../components/Skeleton.jsx';
 import ScreenIntro from '../components/ScreenIntro.jsx';
 import TalentCard from '../components/talent/TalentCard.jsx';
 import { BTN_INK_MD, BTN_INK_OUTLINE_MD, NOTICE_TONES, SCREEN_SECTION } from '../components/uiStyles.js';
 import { apiRequest } from '../utils/api.js';
 import { KIND_LABELS } from '../utils/constants.js';
 import { closingNotice, isClosed } from '../utils/opportunities.js';
+import Reveal from '../components/Reveal.jsx';
 
 // Guardadas (#guardadas): todo lo que guardo el ciudadano (GET /api/me/saved), publicaciones y
 // talento mezclados por fecha de guardado, con filtros por tipo. Solo el ciudadano guarda: sin
@@ -74,7 +76,7 @@ export default function SavedScreen({ user, authReady }) {
 
   let body;
   if (!authReady || !user) {
-    body = <p className="m-0 py-6 text-[14px] text-muted" aria-busy="true">Cargando...</p>;
+    body = <SkeletonPublications label="Cargando..." count={2} />;
   } else if (!isCitizen) {
     body = (
       <div className="max-w-[560px]">
@@ -84,7 +86,7 @@ export default function SavedScreen({ user, authReady }) {
       </div>
     );
   } else if (state.loading) {
-    body = <p className="m-0 py-6 text-[14px] text-muted" role="status">Cargando tus guardados...</p>;
+    body = <SkeletonPublications label="Cargando tus guardados..." />;
   } else if (state.error) {
     body = (
       <div className="max-w-[560px] rounded-[20px] border border-[rgba(216,91,54,.35)] bg-[#fffaf2] py-8 px-6 text-center" role="alert">
@@ -126,7 +128,7 @@ export default function SavedScreen({ user, authReady }) {
         </p>
         <ul className="m-0 grid list-none grid-cols-[repeat(2,minmax(0,1fr))] items-start gap-6 p-0 max1024:grid-cols-[minmax(0,1fr)]">
           {visible.map((item) => (
-            <li key={item.key} className={`flex min-w-0 ${item.type === TALENT ? 'max1024:max-w-[460px]' : ''}`}>
+            <Reveal as="li" key={item.key} className={`flex min-w-0 ${item.type === TALENT ? 'max1024:max-w-[460px]' : ''}`}>
               {item.type === TALENT ? (
                 <TalentCard talent={item.talent} user={user} onFavoriteChange={(saved) => { if (!saved) remove(item.key); }} />
               ) : (
@@ -135,7 +137,7 @@ export default function SavedScreen({ user, authReady }) {
                   <PublicationCard publication={item.publication} user={user} returnTo="guardadas" onFavoriteChange={(saved) => { if (!saved) remove(item.key); }} />
                 </div>
               )}
-            </li>
+            </Reveal>
           ))}
         </ul>
       </>
@@ -144,7 +146,7 @@ export default function SavedScreen({ user, authReady }) {
 
   return (
     <section className={SCREEN_SECTION}>
-      <ScreenIntro eyebrow="Tu selección personal" title="Mis guardados" description="Las historias, eventos, oportunidades y el talento que guardaste para volver a ellos." />
+      <ScreenIntro eyebrow="Tu selección personal" title="Mis {guardados}" color="celeste" description="Las historias, eventos, oportunidades y el talento que guardaste para volver a ellos." />
       {body}
     </section>
   );

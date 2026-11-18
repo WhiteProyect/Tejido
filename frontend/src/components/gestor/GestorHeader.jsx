@@ -51,7 +51,7 @@ export default function GestorHeader({ profile, titleAs: Title = 'h1' }) {
         {hasCover && (
           <>
             <img src={cdnImage(profile.cover_url, { width: 1600 })} alt="" className="absolute inset-0 size-full object-cover" onError={() => setCoverFailed(true)} />
-            <span className="absolute inset-0 bg-[linear-gradient(to_top,rgba(12,36,30,.55)_0%,rgba(12,36,30,.08)_60%,transparent_100%)]" aria-hidden="true" />
+            <span className="absolute inset-0 bg-[rgba(12,36,30,.45)]" aria-hidden="true" />
           </>
         )}
       </div>
@@ -64,7 +64,7 @@ export default function GestorHeader({ profile, titleAs: Title = 'h1' }) {
             : getInitials(profile.name)}
         </span>
         <div className="min-w-0 flex-1 basis-[280px] pt-4 pb-1">
-          <Title className="m-0 font-sans text-[length:clamp(32px,4.4vw,52px)] font-extrabold leading-[1.05] tracking-[-.04em] text-ink [overflow-wrap:anywhere]">{profile.name}</Title>
+          <Title className="normal-case m-0 font-title font-bold text-[length:clamp(32px,4.4vw,52px)] leading-[1.06] tracking-[-.01em] text-ink [overflow-wrap:anywhere]">{profile.name}</Title>
           <p className="mt-1.5 mb-0 text-[15px] text-[#53645c]">por <strong className="text-ink">{profile.gestor_name}</strong></p>
         </div>
       </div>

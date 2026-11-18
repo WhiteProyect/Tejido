@@ -15,12 +15,27 @@
  */
 @layer theme, base, components, utilities;
 
-/* Fuente: DM Sans (texto). Los acentos que antes usaban Playfair Display cursiva
-   pasaron a Arial (pedido del dueño, 2026-11-09). */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
-
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+
+/*
+ * Fuentes (sistema de diseño, 2026-11-18): dos familias, las dos de Indian Type Foundry (Fontshare).
+ *   titulo (--font-title)  Clash Display Semibold (600)  TODOS los h1, h2 y h3 del sitio, sin excepcion de
+ *                                                       pantalla, en MAYUSCULAS (regla de h1-h3 abajo; los que
+ *                                                       muestran datos del usuario la anulan con normal-case)
+ *   texto (--font-body)    Cabinet Grotesk 400 y 700     todo lo demas: parrafos, botones, formularios, menus,
+ *                                                       subtitulos y Moneystack. font-sans, font-display,
+ *                                                       font-subtitle y font-moneystack son alias de esta
+ * Se sirven desde el CDN de Fontshare (cdn.fontshare.com): su licencia (ITF Free Font License) permite usarlas en
+ * la web, pero prohibe distribuir los archivos en repositorios publicos, y este repo lo es; por eso no estan en
+ * public/fonts. Las dos traen tildes, ñ, ü, ¿ y ¡.
+ * Pesos: Clash Display solo en 600, declarada para todo el rango (un titulo con font-bold o font-black usa el
+ * mismo archivo, sin negrita sintetica). Cabinet Grotesk en 400 y 700: un 500 se pinta con la 400 y un 600 u 800
+ * con la 700 (font-synthesis: none, abajo).
+ */
+@font-face { font-family: 'Clash Display'; src: url('https://cdn.fontshare.com/wf/FPDAZ2S6SW4QMSRIIKNNGTPM6VIXYMKO/5HNPQ453FRLIQWV2FNOBUU3FKTDZQVSG/Z3MGHFHX6DCTLQ55LJYRJ5MDCZPMFZU6.woff2') format('woff2'), url('https://cdn.fontshare.com/wf/FPDAZ2S6SW4QMSRIIKNNGTPM6VIXYMKO/5HNPQ453FRLIQWV2FNOBUU3FKTDZQVSG/Z3MGHFHX6DCTLQ55LJYRJ5MDCZPMFZU6.woff') format('woff'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Cabinet Grotesk'; src: url('https://cdn.fontshare.com/wf/J6PPRPKWXDUIYA47IXLEQB4R4OPVYDQH/N2ZXAXWEHVMLISD2TIXJC7EF4GOY43L4/NXM4Z4TDCMYWBZ7AVI2N6DQ5VMWNENMU.woff2') format('woff2'), url('https://cdn.fontshare.com/wf/J6PPRPKWXDUIYA47IXLEQB4R4OPVYDQH/N2ZXAXWEHVMLISD2TIXJC7EF4GOY43L4/NXM4Z4TDCMYWBZ7AVI2N6DQ5VMWNENMU.woff') format('woff'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Cabinet Grotesk'; src: url('https://cdn.fontshare.com/wf/XMXWOHABYLQDJ42L65EFRYNVRY37HQCB/B2O4O6V3JMFM2WDCYQI3A47L5U4THDUL/WN5274VQ3AUBDFP74GB4EC4XYJ3EKVNE.woff2') format('woff2'), url('https://cdn.fontshare.com/wf/XMXWOHABYLQDJ42L65EFRYNVRY37HQCB/B2O4O6V3JMFM2WDCYQI3A47L5U4THDUL/WN5274VQ3AUBDFP74GB4EC4XYJ3EKVNE.woff') format('woff'); font-weight: 700; font-style: normal; font-display: swap; }
 /* Deteccion automatica de clases en frontend/ (ignora node_modules, lo que
    esta en .gitignore y los .css). Se excluyen los .md: la documentacion cita
    clases de ejemplo y no debe generar utilidades. */
@@ -98,11 +113,14 @@
   --color-ax-red: var(--ax-red);
   --color-ax-apple: var(--ax-apple);
 
-  /* Tipografia. Los acentos (antes Playfair Display cursiva) usan Arial desde
-     2026-11-09. Se conserva el nombre del token `font-display` para no tocar
-     todas las pantallas. */
-  --font-sans: "DM Sans", sans-serif;
-  --font-display: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  /* Tipografia: dos familias (ver @font-face arriba). font-title = Clash Display; font-body = Cabinet Grotesk, y
+     font-sans, font-display (antes los acentos en cursiva), font-subtitle y font-moneystack son alias suyos. */
+  --font-title: "Clash Display", system-ui, sans-serif;
+  --font-body: "Cabinet Grotesk", system-ui, sans-serif;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-body);
+  --font-subtitle: var(--font-body);
+  --font-moneystack: var(--font-body);
 
   /* Radios (28px = footer y tarjetas grandes; 20px = footer en movil) */
   --radius-footer: 28px;
@@ -139,23 +157,27 @@
     --sunset: #e85d3a;
     --cream-warm: #faf3e6;
     --ink-deep: #0c241e;
-    color: var(--ink); background: var(--paper); font-family: 'DM Sans', sans-serif; font-synthesis: none;
+    color: var(--ink); background: var(--paper); font-family: var(--font-body); font-synthesis: none;
   }
   * { box-sizing: border-box; }
   body { margin: 0; }
   a { color: inherit; text-decoration: none; }
   button, input { font: inherit; }
   nav { display: flex; gap: 32px; font-size: 14px; font-weight: 600; }
-  h1, h2, h3 { font-family: 'DM Sans', sans-serif; letter-spacing: -.055em; margin: 0; }
+  /* h1-h3: fuente de titulo (Clash Display) en mayusculas; la regla sin capa de abajo impone la fuente sobre las
+     utilidades. Las mayusculas van aqui, en la capa base, para que `normal-case` las anule en los titulos que
+     muestran datos (nombre de artista, gestor, municipio o talento, titulo de una publicacion...). */
+  /* word-spacing: el espacio de Clash Display es angosto y en mayusculas las palabras se juntaban. */
+  h1, h2, h3 { font-family: var(--font-title); letter-spacing: -.005em; word-spacing: .1em; text-transform: uppercase; margin: 0; }
   h1, h2 { font-size: clamp(46px, 5.6vw, 84px); line-height: .98; }
   h3 { font-size: 24px; }
   @media (max-width: 800px) { nav { display: none; } }
 }
 
 /*
- * Acentos tipograficos (2026-11-09): todo lo que antes era cursiva (Playfair
- * Display) pasa a Arial sin inclinacion. Va sin @layer para ganar a las
- * utilidades `.italic` y `.font-display`; `em`/`i` cubren los enfasis sin clase.
+ * Acentos tipograficos (2026-11-09): lo que antes era cursiva (Playfair Display) va sin inclinacion y, desde
+ * el sistema de diseño (2026-11), con el texto comun (antes Arial). Va sin @layer para ganar a las utilidades
+ * `.italic` y `.font-display`; `em`/`i` cubren los enfasis sin clase.
  */
 .font-display,
 .font-display em,
@@ -163,7 +185,18 @@
 em,
 i,
 .italic {
-  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-family: var(--font-body);
   font-style: normal;
 }
 
+/*
+ * Titulos (2026-11-18): Clash Display en TODOS los h1, h2 y h3, sin excepcion. Sin @layer: una regla sin capa gana a
+ * cualquier utilidad de fuente que lleve el encabezado (font-sans, font-subtitle, font-moneystack de una seccion,
+ * el CSS del perfil de artista...). Los enfasis y fragmentos dentro del titulo (em, i, la palabra clave) heredan
+ * la misma fuente: solo cambian de color.
+ */
+h1, h2, h3,
+:is(h1, h2, h3) :is(em, i, .italic, .font-display, .font-sans, .font-body, .font-subtitle) {
+  font-family: var(--font-title);
+  font-style: normal;
+}

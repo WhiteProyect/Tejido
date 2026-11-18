@@ -105,7 +105,7 @@ export function InlineForm({ id, title, onSubmit, onCancel, busy, error, submitL
       onSubmit={(event) => { event.preventDefault(); onSubmit(); }}
       aria-label={title}
     >
-      <h3 className={`${FULL} m-0 font-sans text-[20px] font-bold tracking-[-0.02em] text-ink`}>{title}</h3>
+      <h3 className={`${FULL} m-0 text-[20px] font-bold tracking-[-.01em] text-ink`}>{title}</h3>
       {children}
       <ErrorAlert className={FULL}>{error}</ErrorAlert>
       <div className={`${FULL} flex flex-wrap gap-3`}>
@@ -162,7 +162,7 @@ export function ArtistAvatar({ artist, size = 'size-14', text = 'text-[22px]' })
 export function SectionHeader({ title, count, actionLabel, onAction, showAction, children }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <h2 className="m-0 font-sans text-[22px] font-extrabold tracking-[-0.03em] text-ink">
+      <h2 className="m-0 text-[22px] font-extrabold tracking-[-.01em] text-ink">
         {title} <span className="text-[16px] font-bold text-muted">({count})</span>
       </h2>
       {(showAction || children) && (

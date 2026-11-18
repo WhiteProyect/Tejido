@@ -20,7 +20,7 @@ export const toPhotos = (images, fallbackAlt) => images.map((image) => ({ url: i
 export function Section({ id, title, children }) {
   return (
     <section aria-labelledby={id} className="border-t border-t-line pt-10 max600:pt-8">
-      <h2 id={id} className="m-0 mb-5 font-sans text-[26px] font-extrabold tracking-[-0.03em] text-ink">{title}</h2>
+      <h2 id={id} className="m-0 mb-5 text-[26px] font-extrabold tracking-[-.01em] text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -52,7 +52,7 @@ export function HighlightsSection({ highlights, name, onOpen }) {
           return (
             <li key={highlight.id} className="flex min-w-0 flex-col gap-3 rounded-[24px] border border-[#e2d9ca] bg-[#fffaf2] p-6 max600:p-5">
               {highlight.when_text && <p className="m-0 text-[12px] font-bold uppercase tracking-[.12em] text-[#7a5c12]">{highlight.when_text}</p>}
-              <h3 className="m-0 font-sans text-[21px] font-bold leading-[1.25] tracking-[-.02em] text-ink [overflow-wrap:anywhere]">{highlight.title}</h3>
+              <h3 className="normal-case m-0 text-[21px] font-bold leading-[1.25] tracking-[-.01em] text-ink [overflow-wrap:anywhere]">{highlight.title}</h3>
               {highlight.description && <p className={`m-0 whitespace-pre-line ${TEXT} text-[15px] [overflow-wrap:anywhere]`}>{highlight.description}</p>}
               {photos.length > 0 && (
                 <ul className="mt-1 mb-0 grid list-none grid-cols-4 gap-2 p-0 max480:grid-cols-2" aria-label={`Fotos de ${highlight.title}`}>

@@ -111,7 +111,7 @@ export function EditorShell({ title, children, onSubmit, onCancel, saving, error
       aria-label={`Editar ${title}`}
       noValidate
     >
-      <h3 className="m-0 font-sans text-[20px] font-extrabold tracking-[-0.02em] text-ink">{title}</h3>
+      <h3 className="m-0 text-[20px] font-extrabold tracking-[-.01em] text-ink">{title}</h3>
       {children}
       {error && <p className={ALERT} role="alert">{error}</p>}
       <div className="flex flex-wrap items-center gap-3 max480:grid max480:grid-cols-1">
@@ -151,7 +151,7 @@ export function ConfirmDialog({ title, text, confirmLabel, onConfirm, onCancel, 
     <div className="fixed inset-0 z-[210] grid place-items-center bg-[rgba(8,20,16,.55)] p-4" onKeyDown={handleKeyDown}>
       <div ref={boxRef} role="alertdialog" aria-modal="true" aria-labelledby={`${id}-t`} aria-describedby={`${id}-d`}
         className="grid w-full max-w-[440px] gap-4 rounded-[24px] bg-paper p-6 shadow-[0_24px_60px_rgba(8,20,16,.3)]">
-        <h2 id={`${id}-t`} className="m-0 font-sans text-[21px] font-extrabold tracking-[-0.02em] text-ink">{title}</h2>
+        <h2 id={`${id}-t`} className="m-0 text-[21px] font-extrabold tracking-[-.01em] text-ink">{title}</h2>
         <p id={`${id}-d`} className="m-0 text-[15px] leading-[1.55] text-[#3f514a]">{text}</p>
         <div className="flex flex-wrap justify-end gap-3 max480:grid max480:grid-cols-1">
           <button ref={cancelRef} type="button" className={`${BTN_INK_OUTLINE_MD} max480:w-full`} onClick={onCancel}>Cancelar</button>

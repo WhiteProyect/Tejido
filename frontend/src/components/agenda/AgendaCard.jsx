@@ -57,7 +57,7 @@ export default function AgendaCard({ event, variant }) {
         {!past && <DayNotice notice={notice} band={v.band} />}
       </div>
       <div className={TS.body}>
-        <h3 id={`${id}-titulo`} className={TS.title} style={{ color: v.title }}>{event.title}</h3>
+        <h3 id={`${id}-titulo`} className={`normal-case ${TS.title}`} style={{ color: v.title }}>{event.title}</h3>
         {event.summary && <p className={TS.summary} style={{ color: v.text }}>{event.summary}</p>}
         <p className={TS.dateBox} style={{ borderLeftColor: v.rule, backgroundColor: v.dateBg, color: v.title }} aria-hidden="true" data-fecha>
           {tradition && <Icon name="thread" className="mr-1.5 inline size-4 align-[-2px]" />}{when}

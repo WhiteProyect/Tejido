@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import EmptyNote from '../components/EmptyNote.jsx';
 import Icon from '../components/Icon.jsx';
-import ThreadsBackdrop from '../components/ThreadsBackdrop.jsx';
+import ScreenBackdrop from '../components/ScreenBackdrop.jsx';
 import TalentCard from '../components/talent/TalentCard.jsx';
 import TalentSeal from '../components/talent/TalentSeal.jsx';
-import { BTN_INK_MD, BTN_INK_OUTLINE_MD } from '../components/uiStyles.js';
+import { SkeletonCards } from '../components/Skeleton.jsx';
+import ScreenIntro from '../components/ScreenIntro.jsx';
+import { BTN_INK_MD, BTN_INK_OUTLINE_MD, SCREEN_SECTION, TITLE_CARD } from '../components/uiStyles.js';
 import { apiRequest } from '../utils/api.js';
 import { MUNICIPALITIES } from '../utils/constants.js';
 import { useCulturalBranches } from '../utils/culturalBranches.js';
 import { EMPTY_FILTERS, categoryKeyBySlug, parseTalentFilters, talentHash } from '../utils/talent.js';
 import { ARTICULATION_BANNER, TECHNICAL_SERVICES } from '../utils/talentContent.js';
+import Reveal from '../components/Reveal.jsx';
 
 // Listado publico del talento contratable (#talento), segun el diseño: encabezado centrado,
 // buscador en capsula, fila de chips, grilla de 3 columnas, banner de la Mesa Blanca y las
@@ -20,7 +23,8 @@ import { ARTICULATION_BANNER, TECHNICAL_SERVICES } from '../utils/talentContent.
 // tarjetas, el total y las facetas (cada una contada con los otros filtros).
 const PAGE = 24;
 const DEBOUNCE_MS = 400;
-const WRAP = 'mx-auto w-full max-w-[1000px]';
+// Mismo borde izquierdo que el resto de pantallas (contenedor estandar): sin centrar.
+const WRAP = 'w-full max-w-[1000px]';
 
 const CHIP = 'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border text-[13px] font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 const CHIP_PILL = `${CHIP} px-3.5`;
@@ -40,29 +44,13 @@ function apiQuery(filters, offset) {
   return `/api/talent?${params}`;
 }
 
-function SkeletonGrid() {
-  return (
-    <ul className="m-0 grid list-none grid-cols-[repeat(3,minmax(0,1fr))] gap-5 p-0 max900:grid-cols-[repeat(2,minmax(0,1fr))] max600:grid-cols-[minmax(0,1fr)]" aria-hidden="true">
-      {Array.from({ length: 6 }, (_, index) => (
-        <li key={index} className="overflow-hidden rounded-[16px] border border-[#e3d6bf] bg-[#fffaf0]">
-          <div className="aspect-[16/9] bg-[#efe6d6] motion-safe:animate-pulse" />
-          <div className="p-4">
-            <div className="h-3 w-1/2 rounded bg-[#efe6d6]" />
-            <div className="mt-3 h-5 w-3/4 rounded bg-[#efe6d6]" />
-            <div className="mt-5 h-4 w-full rounded bg-[#efe6d6]" />
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function ArticulationBanner() {
   const { title, figure, seal } = ARTICULATION_BANNER;
   return (
     <section className="relative mt-16 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-8 overflow-hidden rounded-[16px] bg-ink-deep py-10 pr-10 pl-12 max800:grid-cols-[minmax(0,1fr)] max800:p-8 max480:px-6" aria-labelledby="talento-mesa">
       <div className="relative">
-        <h2 id="talento-mesa" className="m-0 font-sans text-[18px] font-extrabold uppercase leading-[1.3] tracking-[.04em] text-[#fff9ec]">{title}</h2>
+        <h2 id="talento-mesa" className="m-0 text-[18px] font-extrabold uppercase leading-[1.3] tracking-[.04em] text-[#fff9ec]">{title}</h2>
         <p className="mt-2 mb-0 font-sans text-[length:clamp(52px,6vw,76px)] font-extrabold leading-none tracking-[-.03em] text-[#fff9ec]">{figure}</p>
       </div>
       <div className="relative w-[280px] rounded-[10px] border border-[#e3d6bf] bg-[#fffdf7] py-5 px-5 text-center [box-shadow:0_10px_30px_rgba(0,0,0,.25)] max800:justify-self-start">
@@ -82,7 +70,7 @@ function TechnicalServices() {
         {TECHNICAL_SERVICES.items.map((title) => (
           <li key={title} className="rounded-[14px] border border-[#e3d6bf] bg-[#fffaf0] py-5 px-4 text-center [box-shadow:0_4px_14px_rgba(12,36,30,.06)]">
             <p className="m-0 text-[11px] font-bold uppercase leading-[1.35] tracking-[.08em] text-[#3f514a]">{TECHNICAL_SERVICES.eyebrow}</p>
-            <h3 className="mt-1.5 mb-0 font-sans text-[22px] font-bold leading-[1.2] tracking-[-.01em] text-ink">{title}</h3>
+            <h3 className={`${TITLE_CARD} mt-1.5`}>{title}</h3>
           </li>
         ))}
       </ul>
@@ -179,7 +167,7 @@ export default function TalentScreen({ user }) {
 
   let results;
   if (state.loading) {
-    results = <><p className="sr-only" role="status">Cargando talento...</p><SkeletonGrid /></>;
+    results = <SkeletonCards label="Cargando talento..." count={6} pills={0} columns={3} />;
   } else if (state.error && state.items.length === 0) {
     results = (
       <div className="rounded-[16px] border border-[rgba(216,91,54,.35)] bg-[#fffaf0] py-8 px-6 text-center" role="alert">
@@ -200,9 +188,9 @@ export default function TalentScreen({ user }) {
       <>
         <ul className="m-0 grid list-none grid-cols-[repeat(3,minmax(0,1fr))] gap-5 p-0 max900:grid-cols-[repeat(2,minmax(0,1fr))] max600:grid-cols-[minmax(0,1fr)]">
           {state.items.map((talent) => (
-            <li key={talent.id} className="flex min-w-0">
+            <Reveal as="li" key={talent.id} className="flex min-w-0">
               <TalentCard talent={talent} user={user} returnTo={returnTo} />
-            </li>
+            </Reveal>
           ))}
         </ul>
         {state.error && <p className="mt-6 mb-0 text-center text-[14px] text-[#b3442b]" role="alert">{state.error}</p>}
@@ -220,33 +208,14 @@ export default function TalentScreen({ user }) {
   // Sin fondo propio: hereda el de la pagina (paper), el mismo que rodea al pie. overflow-clip (no
   // hidden) para no crear un contenedor de scroll, que romperia el sticky de los hilos.
   return (
-    <section className="relative min-h-[62vh] overflow-clip pt-[56px] pb-[90px] px-[6vw] max800:pt-10 max800:pb-16">
-      {/* Hilos animados del hero (mismas propiedades): lienzo del alto de la pantalla, pegado arriba
-          mientras se recorre la seccion y cortado donde ella termina. */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="sticky top-0 h-screen max768:h-svh">
-          <ThreadsBackdrop className="absolute inset-0 opacity-35" amplitude={3.7} distance={0.4} enableMouseInteraction={false} speed={0.2} color={[0.114, 0.561, 0.639]} />
-        </div>
-      </div>
+    <section className={`${SCREEN_SECTION} relative isolate overflow-clip`}>
+      <ScreenBackdrop color="verde" />
       <div className="relative z-[1]">
-        <header className="mx-auto max-w-[760px] text-center">
-          <p className="m-0 inline-flex rounded-full bg-[#16707f] py-1 px-3.5 text-[11px] font-bold uppercase tracking-[.12em] text-white">Portafolio vivo</p>
-          <h1 className="mt-4 mb-0 font-sans text-[length:clamp(36px,4.6vw,60px)] font-extrabold leading-[1.08] tracking-[-.035em] text-ink">
-            El talento del Bajo Cauca,<br className="max600:hidden" /> listo para{' '}
-            <span className="relative inline-block font-display font-bold italic text-orange">
-              contratar
-              <svg className="pointer-events-none absolute -bottom-[0.18em] left-[-4%] h-[0.32em] w-[108%] text-orange" viewBox="0 0 200 20" preserveAspectRatio="none" fill="none" aria-hidden="true">
-                <path d="M3 14 C 50 5, 120 4, 197 9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-              </svg>
-            </span>
-          </h1>
-          <p className="mx-auto mt-5 mb-0 max-w-[560px] text-[17px] leading-[1.5] text-[#3f514a]">
-            Perfiles verificados de música, danza, artes visuales y emprendimiento. Con acta, con agenda, con dónde.
-          </p>
-        </header>
+        <ScreenIntro eyebrow="Portafolio vivo" title="EL TALENTO DEL BAJ0 CAUCA, LISTO PARA {CONTRATAR}" color="verde" className="mb-0"
+          description="Perfiles verificados de música, danza, artes visuales y emprendimiento. Con acta, con agenda, con dónde." />
 
         <form role="search" onSubmit={submitSearch}
-          className="mx-auto mt-6 flex max-w-[600px] items-center gap-2 rounded-full border border-[#cdbd9e] bg-[#fffdf7] p-1 pl-4 [box-shadow:0_4px_14px_rgba(12,36,30,.06)] focus-within:border-ink max480:flex-wrap max480:rounded-[22px] max480:p-2 max480:pl-3.5">
+          className="mt-6 flex max-w-[600px] items-center gap-2 rounded-full border border-[#cdbd9e] bg-[#fffdf7] p-1 pl-4 [box-shadow:0_4px_14px_rgba(12,36,30,.06)] focus-within:border-ink max480:flex-wrap max480:rounded-[22px] max480:p-2 max480:pl-3.5">
           <Icon name="search" className="size-[18px] shrink-0 text-[#53645c]" />
           <label htmlFor="talento-buscar" className="sr-only">Buscar talento por nombre o frase</label>
           <input id="talento-buscar" type="search" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={100}
@@ -257,7 +226,7 @@ export default function TalentScreen({ user }) {
           </button>
         </form>
 
-        <div className="mx-auto mt-4 flex max-w-[900px] flex-wrap items-center justify-center gap-2" role="group" aria-label="Filtros del talento">
+        <div className="mt-4 flex max-w-[900px] flex-wrap items-center gap-2" role="group" aria-label="Filtros del talento">
           {categoryChips.map(({ key, label, slug }) => {
             const active = key === activeKey;
             return (

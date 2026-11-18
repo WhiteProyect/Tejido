@@ -45,7 +45,7 @@ export function OpportunityRequirements({ items }) {
   if (!items?.length) return null;
   return (
     <section className="mt-10" aria-labelledby="oportunidad-requisitos">
-      <h2 id="oportunidad-requisitos" className="m-0 font-sans text-[24px] font-extrabold tracking-[-0.02em] text-[#173f36]">Requisitos de participación</h2>
+      <h2 id="oportunidad-requisitos" className="m-0 text-[24px] font-extrabold tracking-[-.01em] text-[#173f36]">Requisitos de participación</h2>
       <ol className="mt-4 mb-0 grid list-none gap-3 p-0 [counter-reset:req]" data-requisitos>
         {items.map((item) => (
           <li key={item} className="flex gap-3 rounded-[14px] border border-[#ddd5c7] bg-white px-4 py-3 text-[16px] leading-[1.5] text-[#173f36] [counter-increment:req] before:flex before:size-7 before:shrink-0 before:items-center before:justify-center before:rounded-full before:bg-[#173f36] before:text-[14px] before:font-bold before:text-[#fff9ec] before:content-[counter(req)] [overflow-wrap:anywhere]">

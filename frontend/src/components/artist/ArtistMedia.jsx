@@ -77,7 +77,7 @@ function ArtistDiscography({ tracks }) {
             </div>
 
             <div className="min-w-0 flex-1">
-              <h3 className={RELEASE_TITLE}>{track.title}</h3>
+              <h3 className={`normal-case ${RELEASE_TITLE}`}>{track.title}</h3>
               <div className="flex gap-3 text-[13px] text-ax-muted">
                 <span>{track.album}</span>
                 {track.duration && <span>{track.duration}</span>}
@@ -243,7 +243,7 @@ function ArtistVideos({ media }) {
                   </a>
                 )}
               </div>
-              {video.titulo && <h3 className="mt-4! mr-5! mb-1! ml-5! text-[16px]! font-bold text-ax-text">{video.titulo}</h3>}
+              {video.titulo && <h3 className="normal-case mt-4! mr-5! mb-1! ml-5! text-[16px]! font-bold text-ax-text">{video.titulo}</h3>}
               {video.descripcion && <p className="mt-0 mr-5 mb-5 ml-5 text-[13px] leading-[1.5] text-ax-dim">{video.descripcion}</p>}
             </div>
           );

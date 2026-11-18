@@ -133,7 +133,7 @@ export default function MetricasTab({ artist, metrics, readOnly, onChanged }) {
       <p className="mt-2 mb-0 text-[14px] text-muted">Cada registro es un dato en una fecha. El panel del artista muestra el más reciente de cada tipo.</p>
       {editing === 'nueva' && formFor(null)}
       <LatestCards metrics={metrics} />
-      <h3 className="mt-8 mb-0 font-sans text-[18px] font-bold text-ink">Historial</h3>
+      <h3 className="mt-8 mb-0 text-[18px] font-bold text-ink">Historial</h3>
       {history.length ? (
         <ul className="mt-2 mb-0 grid list-none gap-0 p-0">
           {history.map((metric) => (editing === metric.id

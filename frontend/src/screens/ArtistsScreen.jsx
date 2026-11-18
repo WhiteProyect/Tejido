@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import ArtistCard from '../components/artists/ArtistCard.jsx';
 import Icon from '../components/Icon.jsx';
-import { FilterBar, HiloCard, PageHero, SkeletonCards } from '../components/territory/TerritoryParts.jsx';
+import { FilterBar, HiloCard } from '../components/territory/TerritoryParts.jsx';
+import { SkeletonCards } from '../components/Skeleton.jsx';
+import ScreenIntro from '../components/ScreenIntro.jsx';
+import ScreenBackdrop from '../components/ScreenBackdrop.jsx';
 import { TS } from '../components/territory/territoryStyles.js';
 import { fetchPublicArtists } from '../services/artistApi.js';
 import {
   EMPTY_ARTIST_FILTERS, artistsHash, filterArtists, genreOptions, parseArtistFilters, sameArtistFilters,
 } from '../utils/artists.js';
 import { MUNICIPALITY_LIST } from '../utils/municipalities.js';
+import Reveal from '../components/Reveal.jsx';
 
 // Artistas de TEJIDO (#artistas[?mun=&genero=&q=]): solo los del sello TEJIDO (GET /api/artists?sello=tejido,
 // activos y publicados, destacados primero). Se cargan todos de una vez (son pocos) y se filtran en el
@@ -67,7 +71,7 @@ export default function ArtistsScreen() {
 
   let content;
   if (state.loading) {
-    content = <><p className="sr-only" role="status">Cargando los artistas...</p><SkeletonCards pills={1} /></>;
+    content = <SkeletonCards label="Cargando los artistas..." pills={1} />;
   } else if (state.error) {
     content = (
       <div className={TS.error} role="alert">
@@ -84,15 +88,16 @@ export default function ArtistsScreen() {
   } else {
     content = (
       <ul className={GRID} data-artistas>
-        {visible.map((artist) => <li key={artist.slug} className={TS.cell}><ArtistCard artist={artist} /></li>)}
+        {visible.map((artist) => <Reveal as="li" key={artist.slug} className={TS.cell}><ArtistCard artist={artist} /></Reveal>)}
       </ul>
     );
   }
 
   return (
-    <div className={TS.page}>
-      <PageHero kicker="Artistas · Bajo Cauca" title="Las voces que" italic="nacen del río"
-        text="Músicos, cantadoras, bailarines y creadores de los seis municipios que hacen parte de TEJIDO. Conócelos y sigue su camino." />
+    <div className={`${TS.page} relative isolate`}>
+      <ScreenBackdrop color="naranja" />
+      <ScreenIntro eyebrow="Artistas · Bajo Cauca" title="LAS VOCES QUE {NACEN EN EL RÍO}" color="naranja" layout="aside"
+        description="Músicos, cantadoras, bailarines y creadores de los seis municipios que hacen parte de TEJIDO. Conócelos y sigue su camino." />
       <div className="mt-6 grid gap-1.5">
         <label htmlFor={searchId} className={TS.fieldLabel}>Buscar artista</label>
         <span className="relative block">

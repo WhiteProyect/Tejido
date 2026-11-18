@@ -20,7 +20,7 @@ import { cdnImage } from '../utils/cloudinaryUrl.js';
 
 // "moneystack-section" es solo un marcador (sin estilos propios): dispara la regla
 // html:has(.moneystack-section) de main.css, que pinta de negro el fondo tras el footer flotante.
-const SECTION = 'moneystack-section px-[7vw] py-15 bg-[linear-gradient(180deg,#0a0a0a_0%,#111_50%,#0a0a0a_100%)] text-white';
+const SECTION = 'moneystack-section px-[7vw] py-15 bg-[linear-gradient(180deg,#0a0a0a_0%,#111_50%,#0a0a0a_100%)] text-white font-moneystack';
 // h2 globales (main.css) fijan font-size y margin: por eso el "!" en esas dos propiedades.
 const SECTION_TITLE = 'mb-6! text-[28px]! font-extrabold text-white';
 // Accesos de admin sobre el tema oscuro. "a" global fija el color: por eso text-white!.
@@ -71,7 +71,7 @@ export default function MoneystackScreen({ user }) {
         <div className="flex-1">
           <span className={BADGE_LIGHT}>Sello Independiente</span>
           {/* h1 global: font-size, margin y letter-spacing con "!" */}
-          <h1 className="mt-3! mb-4! text-[length:clamp(48px,6vw,80px)]! font-extrabold tracking-[-0.03em]! bg-[linear-gradient(135deg,#ffffff,#b0b0b0)] bg-clip-text [-webkit-text-fill-color:transparent]">Moneystack</h1>
+          <h1 className="mt-3! mb-4! text-[length:clamp(48px,6vw,80px)]! font-extrabold tracking-[-.01em]! bg-[linear-gradient(135deg,#ffffff,#b0b0b0)] bg-clip-text [-webkit-text-fill-color:transparent]">Moneystack</h1>
           <p className="mb-6 max-w-[500px] text-[18px] leading-[1.6] text-[rgba(255,255,255,0.7)] max768:mx-auto max768:mt-0">
             El sello que mueve la cultura del Bajo Cauca.
             Música, eventos y comunidad desde Caucasia, Antioquia.
@@ -130,7 +130,7 @@ export default function MoneystackScreen({ user }) {
                     {artist.genre && (
                       <span className="mb-2 block text-[11px] font-bold tracking-[0.08em] text-[rgba(255,255,255,0.45)] uppercase">{artist.genre.split('/')[0].trim()}</span>
                     )}
-                    <h3 className="mb-1! text-[20px]! font-bold">{artist.stage_name}</h3>
+                    <h3 className="normal-case mb-1! text-[20px]! font-bold">{artist.stage_name}</h3>
                     <p className="mt-0 mb-3 text-[14px] text-[rgba(255,255,255,0.5)]">{artist.name}</p>
                     <span className="flex items-center gap-1.5 border-t border-[rgba(255,255,255,0.08)] pt-3.5 text-[13px] font-semibold text-[rgba(255,255,255,0.7)] transition-[color] duration-200 ease-[ease] group-hover:text-white">
                       Ver perfil <span className="transition-transform duration-250 ease-[ease] group-hover:translate-x-[3px]">→</span>

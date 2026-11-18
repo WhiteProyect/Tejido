@@ -14,11 +14,17 @@ import PillTabs from './PillTabs.jsx';
 // un clic fuera. El alto maximo deja libres el header (arriba) y el lanzador de Hilo (abajo): si la
 // ventana es baja, la columna se desplaza por dentro.
 export const NAV_TOP = 'calc(var(--header-height, 88px) + 16px)';
-// 16 px bajo el header y 144 px abajo: el lanzador de Hilo (capsula y figura) ocupa ~116 px desde el borde
-// inferior. Es un div con role="navigation": la hoja heredada de tailwind.css oculta todo <nav> en <= 800 px.
-const MAX_H = 'max-h-[calc(100dvh-var(--header-height,88px)-160px)]';
-// Riel y flotante: ademas del boton de despliegue (44 px) que va encima.
-const MAX_H_RAIL = 'max-h-[calc(100dvh-var(--header-height,88px)-212px)]';
+// El lanzador de Hilo (capsula y figura, components/hilo/HiloLauncher.jsx) pinta hasta, desde el borde inferior
+// (figura a 12 px del borde, vaiven de 7 px; medido en el rediseño de Hilo): >= 1280 px, 154; 1024-1279, 141;
+// 601-1023, 127; <= 600, 102. Se reservan esas alturas + 8 px de aire: la caja crema termina ahi y, si la ventana
+// es baja, la columna se desplaza por dentro. El globo del susurro (hasta ~240 px) solo se ve 5 s y se cierra con
+// un toque: no se reserva.
+// Escritorio: 16 (bajo el header) + 6 + 6 (relleno crema) + 149 (1024-1279) o 162 (>= 1280) = 177 o 190.
+// Es un div con role="navigation": la hoja heredada de tailwind.css oculta todo <nav> en <= 800 px.
+const MAX_H = 'max-h-[calc(100dvh-var(--header-height,88px)-177px)] min-[1280px]:max-h-[calc(100dvh-var(--header-height,88px)-190px)]';
+// Riel y flotante abiertos: ademas, borde (2 + 2), relleno (6 + 6) y el boton de despliegue (44 + 4) encima:
+// 16 + 64 + 135 = 215 (en <= 600 px Hilo es mas bajo: la misma reserva le sobra).
+const MAX_H_RAIL = 'max-h-[calc(100dvh-var(--header-height,88px)-215px)]';
 
 function useMode() {
   const read = () => (window.matchMedia('(min-width: 1024px)').matches ? 'desktop' : window.matchMedia('(min-width: 601px)').matches ? 'rail' : 'float');

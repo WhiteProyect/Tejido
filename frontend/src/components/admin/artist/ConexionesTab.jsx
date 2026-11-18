@@ -84,7 +84,7 @@ function ConnectionRow({ connection, readOnly, onEdit, onDelete }) {
             <span className={TAG.grey}>{label}</span>
             <span className="text-[13px] text-muted">orden {connection.orden}</span>
           </p>
-          <h3 className="mt-1 mb-0 font-sans text-[17px] font-bold text-ink">{connection.titulo}</h3>
+          <h3 className="normal-case mt-1 mb-0 text-[17px] font-bold text-ink">{connection.titulo}</h3>
           {connection.descripcion && <p className="mt-1 mb-0 line-clamp-2 text-[14px] leading-[1.5] text-[#53645c]">{connection.descripcion}</p>}
           {connection.url && <p className="mt-1 mb-0 text-[13px] text-muted [overflow-wrap:anywhere]">Enlace: {connection.url}</p>}
         </div>

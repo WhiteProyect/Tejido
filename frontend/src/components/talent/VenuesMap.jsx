@@ -42,7 +42,7 @@ export default function VenuesMap({ origin, venues, name }) {
                 {isOrigin && <circle cx={x} cy={y} r="22" fill="var(--orange)" fillOpacity=".18" />}
                 <circle cx={x} cy={y} r={isOrigin ? 12 : isPlayed ? 9 : 6}
                   fill={isOrigin ? 'var(--orange)' : isPlayed ? 'var(--ink)' : '#b5a98f'} stroke="#fffaf2" strokeWidth="3" />
-                <text x={x} y={y + (isOrigin ? 40 : 32)} textAnchor="middle" fontFamily="DM Sans, sans-serif"
+                <text x={x} y={y + (isOrigin ? 40 : 32)} textAnchor="middle" fontFamily="'Cabinet Grotesk', system-ui, sans-serif"
                   fontSize={isOrigin ? 21 : 17} fontWeight={isOrigin || isPlayed ? 800 : 600} fill={isOrigin || isPlayed ? 'var(--ink)' : '#6c756f'}>
                   {MUNICIPALITY_NAMES[key]}
                 </text>

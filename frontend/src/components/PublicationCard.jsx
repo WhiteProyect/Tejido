@@ -1,7 +1,7 @@
 import Icon from './Icon.jsx';
 import { PlaceFallback } from './PlaceIcon.jsx';
 import PublicationActions from './PublicationActions.jsx';
-import { BTN_INK_SM } from './uiStyles.js';
+import { BTN_INK_SM, TITLE_CARD } from './uiStyles.js';
 import { KIND_COLORS, KIND_LABELS } from '../utils/constants.js';
 import { cdnImage } from '../utils/cloudinaryUrl.js';
 
@@ -52,7 +52,7 @@ export default function PublicationCard({ publication, user, returnTo, onFavorit
       </div>
 
       <div className="flex flex-1 flex-col px-6 py-5 md:pt-12">
-        <h3 className="mt-0 mb-2 font-sans text-[22px] font-bold leading-[1.2] tracking-[-.03em] text-ink">{publication.title}</h3>
+        <h3 className={`normal-case ${TITLE_CARD} mb-2`}>{publication.title}</h3>
         {publication.summary && <p className="font-display m-0 mb-3 italic font-bold leading-[1.4] text-[17px] text-[#2d5a3d]">{publication.summary}</p>}
         <p className="m-0 mb-4 text-[13px] font-semibold uppercase tracking-[.06em] text-[#6c756f]">{publication.location || 'Caucasia'}</p>
 

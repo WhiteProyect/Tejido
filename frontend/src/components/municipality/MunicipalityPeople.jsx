@@ -29,7 +29,7 @@ export default function MunicipalityPeople({ municipality, artists, talent }) {
   return (
     <section aria-labelledby="municipio-talento">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <h2 id="municipio-talento" className="m-0 font-sans text-[length:clamp(28px,3.4vw,40px)] font-extrabold leading-[1.1] tracking-[-0.04em] text-ink">
+        <h2 id="municipio-talento" className="m-0 text-[length:clamp(26px,3vw,40px)] font-extrabold leading-[1.1] tracking-[-.01em] text-ink">
           Talento y artistas de {municipality.name}
         </h2>
         <p className="m-0 text-[15px] font-semibold text-[#7a5c12]">Artistas de TEJIDO y Moneystack, y gestores locales</p>
@@ -51,7 +51,7 @@ export default function MunicipalityPeople({ municipality, artists, talent }) {
               <Avatar src={artist.image} name={artist.stage_name} tone="bg-gold" />
               <div className="min-w-0 flex-1 max480:basis-[calc(100%-80px)]">
                 <p className="m-0 text-[11px] font-bold uppercase tracking-[.14em] text-gold" data-sello="moneystack">Artista Moneystack</p>
-                <h3 className="mt-1 mb-0 font-sans text-[20px] font-extrabold leading-[1.2] tracking-[-0.02em] text-white [overflow-wrap:anywhere]">{artist.stage_name}</h3>
+                <h3 className="normal-case mt-1 mb-0 text-[20px] font-extrabold leading-[1.2] tracking-[-.01em] text-white [overflow-wrap:anywhere]">{artist.stage_name}</h3>
                 <p className="mt-1 mb-0 text-[14px] text-[rgba(255,255,255,0.7)]">{[artist.genre, municipality.name].filter(Boolean).join(' · ')}</p>
               </div>
               <a href={`#artista/${artist.slug}`} className={`${BUTTON} border border-[rgba(255,255,255,0.4)] bg-[#1c2220] text-white hover:bg-[#2a3330] focus-visible:outline-white`}>
@@ -64,7 +64,7 @@ export default function MunicipalityPeople({ municipality, artists, talent }) {
               <Avatar src={profile.cover_url} name={profile.name} tone="bg-[#88c5a4]" />
               <div className="min-w-0 flex-1 max480:basis-[calc(100%-80px)]">
                 <p className="m-0 text-[11px] font-bold uppercase tracking-[.14em] text-[#88c5a4]">{profile.category_label || 'Talento'}</p>
-                <h3 className="mt-1 mb-0 font-sans text-[20px] font-extrabold leading-[1.2] tracking-[-0.02em] text-paper [overflow-wrap:anywhere]">{profile.name}</h3>
+                <h3 className="normal-case mt-1 mb-0 text-[20px] font-extrabold leading-[1.2] tracking-[-.01em] text-paper [overflow-wrap:anywhere]">{profile.name}</h3>
                 {profile.tagline && <p className="mt-1 mb-0 text-[14px] text-[rgba(253,251,247,0.8)]">{profile.tagline}</p>}
               </div>
               <a href={`#talento/${profile.slug}`} className={`${BUTTON} bg-gold text-ink hover:bg-yellow focus-visible:outline-paper`}>

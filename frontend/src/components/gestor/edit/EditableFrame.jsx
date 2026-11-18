@@ -16,7 +16,7 @@ export default function EditableFrame({ label, title, onEdit, buttonRef, empty =
   if (empty) {
     return (
       <section className="grid justify-items-start gap-3 rounded-[24px] border-2 border-dashed border-[#d9cfbe] bg-paper p-6 max600:p-5" aria-label={title}>
-        <h2 className="m-0 font-sans text-[22px] font-extrabold tracking-[-0.03em] text-ink">{title}</h2>
+        <h2 className="m-0 text-[22px] font-extrabold tracking-[-.01em] text-ink">{title}</h2>
         <p className="m-0 max-w-[560px] text-[15px] leading-[1.55] text-[#53645c]">{emptyText}</p>
         {action || (
           <button ref={buttonRef} type="button" className={`${BTN_INK_SM} max480:w-full`} onClick={onEdit}>

@@ -64,7 +64,7 @@ function ReportDialog({ publication, onClose, onSent }) {
         </button>
         <div>
           <p className={TS.kicker}>Directorio TEJIDO</p>
-          <h2 id={titleId} className="mt-2 mb-0 pr-10 font-sans text-[24px] font-extrabold leading-[1.15] tracking-[-0.02em]">Reportar un dato incorrecto</h2>
+          <h2 id={titleId} className="mt-2 mb-0 pr-10 text-[24px] font-extrabold leading-[1.15] tracking-[-.01em]">Reportar un dato incorrecto</h2>
           <p className="mt-2 mb-0 text-[16px] leading-[1.5] text-[#3f514a]">¿Qué está mal en «{publication.title}»? El equipo lo revisa y lo corrige.</p>
         </div>
         <div className="grid gap-1.5">

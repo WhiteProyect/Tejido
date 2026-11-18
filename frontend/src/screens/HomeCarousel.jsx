@@ -94,7 +94,7 @@ function ArtistSlide({ slide, first }) {
       <div className={SLIDE_GRID}>
         <div className="relative z-2 min-w-0">
           <span className={BADGE}>{slide.badge}</span>
-          <h2 className="font-sans leading-[.98] text-[length:clamp(48px,5.5vw,76px)] font-extrabold tracking-[-0.05em] mt-0 mx-0 mb-6 [overflow-wrap:anywhere]">
+          <h2 className="normal-case leading-[.98] text-[length:clamp(48px,5.5vw,76px)] font-extrabold tracking-[-.01em] mt-0 mx-0 mb-6 [overflow-wrap:anywhere]">
             <a href={slide.href} className={`text-white no-underline hover:underline underline-offset-8 ${FOCUS_DARK}`}>{artist.stage_name}</a>
           </h2>
           <p className="text-[rgba(255,255,255,0.8)] text-[18px] leading-[1.7] mt-0 mx-0 mb-8 max-w-[480px]">{artist.bio}</p>
@@ -243,7 +243,7 @@ function ContentSlide({ slide, first, theme }) {
       <div className={CONTENT_GRID}>
         <div className="relative z-2 min-w-0">
           {slide.badge && <span className={BADGE}>{slide.badge}</span>}
-          <h2 className={`${TITLE} ${slide.tagline ? 'mb-2' : ''}`}>
+          <h2 className={`normal-case ${TITLE} ${slide.tagline ? 'mb-2' : ''}`}>
             {lead}{lead && accent ? ' ' : ''}
             {accent && <em className={`font-display italic font-bold ${t.accent}`}>{accent}</em>}
           </h2>

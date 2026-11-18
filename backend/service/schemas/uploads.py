@@ -4,7 +4,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, StrictInt
 
-UploadScope = Literal["artist", "publication", "organization", "avatar", "talent", "category_cover"]
+UploadScope = Literal["artist", "publication", "organization", "avatar", "talent", "category_cover", "municipality"]
 
 
 class UploadSignInput(BaseModel):

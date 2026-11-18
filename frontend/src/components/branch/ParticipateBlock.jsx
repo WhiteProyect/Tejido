@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from '../Icon.jsx';
+import { SkeletonLines } from '../Skeleton.jsx';
 import { BTN_INK_MD } from '../uiStyles.js';
 import { branchLabel, isActiveKey, useCulturalBranches } from '../../utils/culturalBranches.js';
 import { formatDateShort } from '../../utils/dateUtils.js';
@@ -44,7 +45,7 @@ export default function ParticipateBlock({ user, branch, hasLeader, returnTo, ti
       </>
     );
   } else if (branchRequest.loading) {
-    body = <p className="m-0 text-[14px] text-muted" aria-busy="true">Cargando...</p>;
+    body = <SkeletonLines lines={2} />;
   } else if (pendingHere) {
     body = (
       <p className="m-0 flex items-start gap-2 rounded-[14px] bg-[rgba(117,183,155,0.14)] py-3 px-4 text-[14px] leading-[1.5] text-[#2f5a46]" role="status">
@@ -70,7 +71,7 @@ export default function ParticipateBlock({ user, branch, hasLeader, returnTo, ti
 
   return (
     <div className={`grid justify-items-start gap-3 ${className}`}>
-      {title && <h2 className="m-0 font-sans text-[24px] font-extrabold tracking-[-0.03em] text-ink">{title}</h2>}
+      {title && <h2 className="m-0 text-[24px] font-extrabold tracking-[-.01em] text-ink">{title}</h2>}
       {text && <p className="m-0 max-w-[620px] text-[15px] leading-[1.55] text-[#53645c]">{text}</p>}
       {body}
       {open && <BranchRequestDialog lockedBranch={branch} onSend={branchRequest.send} onClose={() => setOpen(false)} />}

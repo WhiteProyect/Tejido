@@ -102,7 +102,7 @@ function BranchCard({ branch, index, total, busy, onAction, onSave }) {
         <>
           <div className="grid gap-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="m-0 min-w-0 font-sans text-[19px] font-bold leading-[1.2] tracking-[-0.02em] text-ink">{branch.label}</h3>
+              <h3 className="m-0 min-w-0 text-[19px] font-bold leading-[1.2] tracking-[-.01em] text-ink">{branch.label}</h3>
               <span className={`${CHIP} ${branch.active ? 'bg-[#dcefe5] text-[#245a43]' : 'bg-[#ece7df] text-[#3f4a46]'}`}>{branch.active ? 'Activa' : 'Desactivada'}</span>
               {branch.protected && <span className={`${CHIP} bg-[#f6ebcc] text-[#6b500f]`}>Rama base</span>}
             </div>

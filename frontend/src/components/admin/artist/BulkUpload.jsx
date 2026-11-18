@@ -194,7 +194,7 @@ export function BulkUploadPanel({ bulk }) {
   return (
     <section className="mt-6 rounded-[20px] border border-line bg-white/60 p-5" aria-label="Subida de varias fotos">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="m-0 font-sans text-[18px] font-bold text-ink">Subida de varias fotos</h3>
+        <h3 className="m-0 text-[18px] font-bold text-ink">Subida de varias fotos</h3>
         <div className="flex flex-wrap gap-2">
           {active && <button type="button" className={BTN_GHOST} onClick={bulk.cancelAll}>Cancelar todo</button>}
           {!active && retryable && <button type="button" className={BTN_INK_SM} onClick={bulk.retryPending}>Reintentar pendientes</button>}

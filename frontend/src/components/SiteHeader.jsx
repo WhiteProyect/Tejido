@@ -19,7 +19,9 @@ import { NAV_LINKS, activeSection } from '../utils/navSections.js';
 // el foco vuelve aqui. Abrirlo cierra el menu de usuario y viceversa. El header se oculta al bajar y
 // reaparece al subir (no con el menu abierto).
 const PILL_SPRING = { type: 'spring', stiffness: 380, damping: 32 };
-const TAB = 'relative rounded-full px-4 py-2 text-[14px] leading-5 font-semibold no-underline transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 max-[1400px]:px-3 motion-reduce:transition-none';
+// Pestañas en una sola linea siempre ("Mapa vivo" se partia cuando faltaba espacio). Entre 1280 y 1400 px el
+// relleno baja a 9 px: asi cabe el peor caso (admin en su dashboard, con el lapiz del Pulso a la derecha).
+const TAB = 'relative rounded-full px-4 py-2 text-[14px] leading-5 font-semibold whitespace-nowrap no-underline transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 max-[1400px]:px-[9px] motion-reduce:transition-none';
 // Capsula de 44x36 con area tactil de 44x44 (el ::before la alarga 4 px arriba y abajo).
 const TRIGGER = "relative hidden h-9 w-11 shrink-0 cursor-pointer items-center justify-end rounded-full border-0 px-2.5 before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 navcompact:inline-flex";
 

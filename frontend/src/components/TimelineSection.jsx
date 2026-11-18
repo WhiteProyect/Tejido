@@ -154,7 +154,7 @@ export default function TimelineSection({ items = TIMELINE_ITEMS }) {
                         {day} {month} · {KIND_LABELS[item.kind] || item.kind}
                       </span>
                     </time>
-                    <h3 className="mt-3 mb-2 font-sans text-[20px] font-bold leading-[1.2] tracking-[-.02em] text-cream">{item.title}</h3>
+                    <h3 className="normal-case mt-3 mb-2 text-[20px] font-bold leading-[1.2] tracking-[-.01em] text-cream">{item.title}</h3>
                     <p className="m-0 line-clamp-3 text-[14px] leading-[1.55] text-[rgba(243,228,200,.72)]">{item.summary}</p>
                     <p className="mt-3 mb-0 inline-flex items-center gap-1.5 text-[12px] text-[rgba(243,228,200,.55)]">
                       <Icon name="pin" className="size-3.5" />

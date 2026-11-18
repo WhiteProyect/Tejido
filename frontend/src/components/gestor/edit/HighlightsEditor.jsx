@@ -82,7 +82,7 @@ export default function HighlightsEditor({ profile, onChanged, onClose, onDirtyC
   return (
     <div ref={listRef} className="grid gap-4 rounded-[24px] border-2 border-ink/80 bg-white p-6 max600:p-4"
       onKeyDown={(event) => { if (event.key === 'Escape' && !deleting) { event.preventDefault(); onClose(); } }}>
-      <h3 className="m-0 font-sans text-[20px] font-extrabold tracking-[-0.02em] text-ink">Lo que hacemos</h3>
+      <h3 className="m-0 text-[20px] font-extrabold tracking-[-.01em] text-ink">Lo que hacemos</h3>
       <p className={HINT}>Cada manifestación se publica al guardarla. Hasta {LIMITS.highlights}.</p>
       <div>
         <button type="button" className={`${BTN_INK_SM} max480:w-full`} disabled={full} onClick={() => setEditing('new')}>

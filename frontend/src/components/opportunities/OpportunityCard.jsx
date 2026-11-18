@@ -45,7 +45,7 @@ export default function OpportunityCard({ item, user, saved = false, busy = fals
         {closed ? <Pill colors={PILL_COLORS.closed} band={band} icon="close" data-estado="cerrada">Cerrada</Pill> : <DayNotice notice={notice} band={band} />}
       </div>
       <div className={TS.body}>
-        <h3 id={`${id}-titulo`} className={TS.title} style={{ color: closed ? TERRITORY.mutedText : TERRITORY.ink }}>
+        <h3 id={`${id}-titulo`} className={`normal-case ${TS.title}`} style={{ color: closed ? TERRITORY.mutedText : TERRITORY.ink }}>
           {closed ? <a href={`#publicacion/${item.id}`} className={`text-inherit underline decoration-[#ddd5c7] decoration-2 underline-offset-4 ${TS.focus}`}>{item.title}</a> : item.title}
         </h3>
         {facts.length ? facts.map(([label, value]) => <Fact key={label} label={label} color={textColor}>{value}</Fact>)

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import EmptyNote, { EMPTY_NOTE_ACTION } from '../components/EmptyNote.jsx';
 import Icon from '../components/Icon.jsx';
 import TalentProfileView from '../components/talent/TalentProfileView.jsx';
+import { Bone } from '../components/Skeleton.jsx';
 import { BTN_INK_MD } from '../components/uiStyles.js';
 import { apiRequest } from '../utils/api.js';
 
@@ -12,8 +13,8 @@ export function ProfileSkeleton() {
     <section className="min-h-[62vh] py-[50px] px-[6vw]" aria-busy="true">
       <p className="sr-only" role="status">Cargando el perfil...</p>
       <div className="mx-auto grid max-w-[1100px] grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] gap-4 max768:grid-cols-[minmax(0,1fr)]" aria-hidden="true">
-        <div className="h-[420px] rounded-[14px] bg-[#efe6d6] motion-safe:animate-pulse max768:h-[180px]" />
-        <div className="rounded-[6px] bg-[#f3ead9] max768:h-[220px]" />
+        <Bone className="h-[420px] rounded-[20px] max768:h-[180px]" />
+        <Bone className="rounded-[20px] max768:h-[220px]" />
       </div>
     </section>
   );

@@ -122,7 +122,7 @@ export default function ProfileHeader({ user, roleLabel, markClass, onUserUpdate
             />
           ) : (
             <div className="flex items-center gap-3">
-              <h1 className={`m-0 min-w-0 font-sans text-[length:clamp(34px,4.4vw,58px)] font-extrabold leading-[1] tracking-[-0.045em] text-ink [overflow-wrap:anywhere] ${user.first_name ? '' : 'cursor-text'}`}
+              <h1 className={`normal-case m-0 min-w-0 text-[length:clamp(34px,4.4vw,58px)] font-extrabold leading-[1] tracking-[-.01em] text-ink [overflow-wrap:anywhere] ${user.first_name ? '' : 'cursor-text'}`}
                 onClick={user.first_name ? undefined : () => { setNameDraft(user.name); setEditingName(true); }}>{user.name}</h1>
               {!user.first_name && (
                 <button type="button" className={`${ICON_BTN} size-9`} aria-label="Editar nombre" onClick={() => { setNameDraft(user.name); setEditingName(true); setError(''); }}>

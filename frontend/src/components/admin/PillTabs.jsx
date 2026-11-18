@@ -42,7 +42,7 @@ function VerticalBadge({ tab, collapsed }) {
   if (tab.badge === undefined || tab.badge === null) return null;
   const tone = tab.badgeTone === 'alert' ? 'bg-[#b8502b] text-[#fff9ec]' : 'bg-ink text-[#fff9ec]';
   return (
-    <span className={`absolute -top-2 -right-3 inline-flex min-w-5 items-center justify-center rounded-full px-1 text-[11px] leading-5 font-extrabold tabular-nums ${collapsed ? 'h-[18px] min-w-[18px] leading-[18px] -top-1.5 -right-2.5 text-[10px]' : 'h-5'} ${tone}`} data-badge>
+    <span className={`absolute -top-2 -right-3 inline-flex min-w-5 items-center justify-center rounded-full px-1 text-[11px] leading-5 font-extrabold tabular-nums ${collapsed ? 'h-[18px] min-w-[18px] leading-[18px] -top-1.5 -right-2.5 text-[10px]' : 'h-5 -top-1.5'} ${tone}`} data-badge>
       <span className="sr-only">, </span>{tab.badge}{tab.badgeLabel && <span className="sr-only"> {tab.badgeLabel}</span>}
     </span>
   );
@@ -74,12 +74,14 @@ function VerticalTabs({ tabs, active, onChange, idPrefix, label, collapsed = fal
   }
 
   return (
-    <div ref={scrollRef} className={`overflow-y-auto overscroll-contain [scrollbar-width:thin] ${className}`}>
+    // Sin barra de scroll visible (los tres modos comparten este contenedor); rueda, tactil y teclado siguen desplazando.
+    <div ref={scrollRef} className={`overflow-y-auto overscroll-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${className}`}>
       <LayoutGroup id={`${idPrefix}-tabs`}>
-        <div className={`flex flex-col ${collapsed ? 'items-center gap-1.5' : 'gap-1'}`} role="tablist" aria-orientation="vertical" aria-label={label} onKeyDown={handleKeyDown}>
+        <div className={`flex flex-col ${collapsed ? 'items-center gap-1.5' : 'gap-0.5'}`} role="tablist" aria-orientation="vertical" aria-label={label} onKeyDown={handleKeyDown}>
           {tabs.map((tab) => {
             const selected = active === tab.id;
-            const shape = collapsed ? 'size-11 shrink-0 rounded-full' : 'min-h-[64px] flex-col gap-1.5 rounded-[22px] px-1.5 py-2.5 text-[13px] leading-[1.15] text-center';
+            // Expandida compacta (~55 px): caben las 10 secciones del dashboard en una laptop. Etiquetas en la fuente de titulo (Clash Display).
+            const shape = collapsed ? 'size-11 shrink-0 rounded-full' : 'min-h-[54px] flex-col gap-1 rounded-[20px] px-1.5 py-[7px] font-title text-[12.5px] leading-[1.15] tracking-[.01em] whitespace-nowrap text-center';
             if (tab.disabled) {
               return (
                 <button key={tab.id} id={`${idPrefix}-tab-${tab.id}`} type="button" role="tab" aria-selected="false" aria-disabled="true" tabIndex={-1}
@@ -104,13 +106,13 @@ function VerticalTabs({ tabs, active, onChange, idPrefix, label, collapsed = fal
                 onClick={() => onChange(tab.id)}
               >
                 {selected && (
-                  <motion.span layoutId={`${idPrefix}-activo`} className={`absolute inset-0 bg-ink ${collapsed ? 'rounded-full' : 'rounded-[22px]'}`}
+                  <motion.span layoutId={`${idPrefix}-activo`} className={`absolute inset-0 bg-ink ${collapsed ? 'rounded-full' : 'rounded-[20px]'}`}
                     transition={reduce ? { duration: 0 } : { duration: 0.25, ease: 'easeInOut' }} aria-hidden="true" data-indicador />
                 )}
                 {/* La etiqueta va primero en el DOM (nombre accesible "Publicaciones, 3 en revisión") y se pinta debajo del icono. */}
                 <span className={collapsed ? 'sr-only' : 'relative order-2'}>{tab.label}</span>
                 <span className="relative order-1 inline-flex">
-                  {tab.icon && <Icon name={tab.icon} className="size-6" />}
+                  {tab.icon && <Icon name={tab.icon} className={collapsed ? 'size-6' : 'size-[22px]'} />}
                   <VerticalBadge tab={tab} collapsed={collapsed} />
                 </span>
               </button>

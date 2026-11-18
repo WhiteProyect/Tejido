@@ -11,7 +11,7 @@ export default function OtherMunicipalities({ current }) {
   const others = MUNICIPALITY_LIST.filter((municipality) => municipality.slug !== current);
   return (
     <nav aria-labelledby="municipio-otros" className="block rounded-2xl bg-[#e8e2d4] p-6 text-center text-[16px] font-normal">
-      <h2 id="municipio-otros" className="m-0 font-sans text-[13px] font-bold uppercase leading-[1.5] tracking-[.16em] text-ink">
+      <h2 id="municipio-otros" className="m-0 text-[13px] font-bold uppercase leading-[1.5] tracking-[.16em] text-ink">
         Sigue tejiendo el Bajo Cauca (los otros 5 municipios)
       </h2>
       <p className="mt-2 mb-0 font-display text-[19px] italic leading-[1.5] text-ink">

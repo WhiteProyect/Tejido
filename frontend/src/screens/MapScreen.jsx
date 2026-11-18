@@ -221,6 +221,9 @@ export default function MapScreen() {
         scrollWheelZoom: false, zoomAnimation: !reduced, fadeAnimation: !reduced, markerZoomAnimation: !reduced,
       });
       map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
+      // Crédito abajo a la IZQUIERDA: abajo a la derecha flota el lanzador de Hilo y lo taparía (la licencia de
+      // OpenStreetMap pide que se vea).
+      map.attributionControl.setPosition('bottomleft');
       const layer = L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 });
       let ok = 0;
       let failed = 0;

@@ -100,7 +100,7 @@ export default function AvailabilityTab({ detail, onSaved }) {
   const NAV = `${BTN_GHOST} px-[11px]!`;
   return (
     <form onSubmit={save} noValidate aria-labelledby="dispo-titulo">
-      <h3 id="dispo-titulo" className="m-0 font-sans text-[22px] font-extrabold tracking-[-0.03em] text-ink">Disponibilidad</h3>
+      <h3 id="dispo-titulo" className="m-0 text-[22px] font-extrabold tracking-[-.01em] text-ink">Disponibilidad</h3>
       <p className={`${HINT} mt-2 max-w-[680px]`}>
         Toca un día (o usa Enter o Espacio) para cambiarlo: disponible, ocupado o sin dato. Las flechas del teclado pasan de un día a otro. Va de hoy hasta un año adelante.
       </p>

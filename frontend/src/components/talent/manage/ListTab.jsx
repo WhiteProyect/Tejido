@@ -111,7 +111,7 @@ export default function ListTab({ detail, config, onSaved }) {
   return (
     <form onSubmit={save} noValidate aria-labelledby={`${prefix}-title`}>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h3 id={`${prefix}-title`} className="m-0 font-sans text-[22px] font-extrabold tracking-[-0.03em] text-ink">
+        <h3 id={`${prefix}-title`} className="m-0 text-[22px] font-extrabold tracking-[-.01em] text-ink">
           {config.title} <span className="text-[16px] font-bold text-muted">({items.length} de {config.max})</span>
         </h3>
       </div>

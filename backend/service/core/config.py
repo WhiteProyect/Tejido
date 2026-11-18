@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     cloudinary_cloud_name: str = ""
     cloudinary_api_key: str = ""
     cloudinary_api_secret: str = ""
+    # User-Agent de las consultas a Wikidata y Open-Meteo (datos rapidos de los municipios). Wikimedia exige
+    # un contacto: va la direccion publica del sitio, nunca un correo ni datos personales.
+    external_user_agent: str = "TEJIDO-portal/1.0 (https://tejido.com.co)"
 
     @property
     def support_recipients(self) -> list[str]:

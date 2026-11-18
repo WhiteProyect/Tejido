@@ -114,7 +114,7 @@ export default function PortfolioTab({ detail, onSaved }) {
 
   return (
     <form onSubmit={save} noValidate aria-labelledby={`${prefix}-title`}>
-      <h3 id={`${prefix}-title`} className="m-0 font-sans text-[22px] font-extrabold tracking-[-0.03em] text-ink">
+      <h3 id={`${prefix}-title`} className="m-0 text-[22px] font-extrabold tracking-[-.01em] text-ink">
         Portafolio <span className="text-[16px] font-bold text-muted">({items.length} de {LIMITS.media})</span>
       </h3>
       <p className={`${HINT} mt-2 max-w-[680px]`}>Fotos y videos en el orden en que se verán. La primera pieza sale más grande en el perfil.</p>

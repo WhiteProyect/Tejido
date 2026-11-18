@@ -89,7 +89,7 @@ export default function BranchRequestDialog({ lockedBranch, initialBranch, onSen
       onClick={(event) => { if (event.target === event.currentTarget && !sending) onClose(); }}>
       <div ref={boxRef} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`}
         className="grid w-full max-w-[520px] gap-4 rounded-[24px] bg-paper p-6 shadow-[0_24px_60px_rgba(8,20,16,.3)] max480:p-5">
-        <h2 id={`${id}-t`} className="m-0 font-sans text-[22px] font-extrabold tracking-[-0.02em] text-ink">
+        <h2 id={`${id}-t`} className="m-0 text-[22px] font-extrabold tracking-[-.01em] text-ink">
           {sent ? '¡Solicitud enviada!' : 'Quiero participar'}
         </h2>
         {sent ? (

@@ -135,7 +135,7 @@ export default function PassportSection() {
       {progress.isComplete && (
         <div className="items-center bg-[linear-gradient(135deg,rgba(212,168,67,0.1),rgba(29,143,163,0.1))] border-2 border-solid border-[#d4a843] rounded-[24px] flex flex-col gap-2 mt-[30px] p-[30px] text-center animate-[badgeGlow_2s_ease-in-out_infinite]">
           <Icon name="seal" className="size-12 text-gold" />
-          <h3 className="font-sans tracking-[-.055em] text-[#d4a843] text-[22px] m-0">Ciudadano del Bajo Cauca</h3>
+          <h3 className="tracking-[-.01em] text-[#d4a843] text-[22px] m-0">Ciudadano del Bajo Cauca</h3>
           <p className="text-muted text-[14px] leading-[1.5] m-0 max-w-[400px]">Has explorado los 6 municipios. Tu conocimiento del territorio es completo.</p>
         </div>
       )}

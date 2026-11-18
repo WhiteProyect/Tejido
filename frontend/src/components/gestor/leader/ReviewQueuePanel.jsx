@@ -82,7 +82,7 @@ function ReviewItem({ publication, onDone }) {
           <p className="m-0 mb-1 text-[12px] font-bold uppercase tracking-[.08em] text-muted">
             {KIND_LABELS[publication.kind] || publication.kind} · enviada el {formatDateShort(publication.updated_at)}
           </p>
-          <h3 className="m-0 font-sans text-[19px] font-bold leading-[1.25] tracking-[-0.02em] text-ink [overflow-wrap:anywhere]">{publication.title}</h3>
+          <h3 className="normal-case m-0 text-[19px] font-bold leading-[1.25] tracking-[-.01em] text-ink [overflow-wrap:anywhere]">{publication.title}</h3>
           <p className="mt-1 mb-0 text-[14px] text-[#53645c]">Por <strong className="text-ink">{publication.author}</strong></p>
         </div>
         <div className="flex flex-wrap items-center gap-2 max480:w-full">

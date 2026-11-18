@@ -73,8 +73,8 @@ function SocialRow({ link, readOnly, onEdit, onDelete }) {
           {ICONS.has(link.platform) ? <Icon name={link.platform} className="size-5" /> : <span className="text-[16px] font-extrabold">{label.charAt(0).toUpperCase()}</span>}
         </span>
         <div className="min-w-0">
-          <h3 className="m-0 flex flex-wrap items-center gap-2 font-sans text-[17px] font-bold text-ink">
-            {label} {link.username && <span className="text-[15px] font-semibold text-[#53645c]">{link.username}</span>}
+          <h3 className="m-0 flex flex-wrap items-center gap-2 text-[17px] font-bold text-ink">
+            {label} {link.username && <span className="normal-case text-[15px] font-semibold text-[#53645c]">{link.username}</span>}
             {!PLATFORM_LABELS[link.platform] && <span className={TAG.grey}>Sin icono</span>}
           </h3>
           <p className="mt-1 mb-0 text-[13px] text-muted [overflow-wrap:anywhere]">{link.url} · orden {link.orden}</p>

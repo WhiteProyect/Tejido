@@ -122,7 +122,7 @@ export default function ArtistEditor({ artistId, tab: tabFromUrl, initialArtist 
         <div className="flex min-w-0 items-center gap-4">
           <ArtistAvatar artist={artist} size="size-16" text="text-[26px]" />
           <div className="min-w-0">
-            <h2 id="artist-editor-title" ref={titleRef} tabIndex={-1} className="m-0 flex flex-wrap items-center gap-2 font-sans text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink outline-none">
+            <h2 id="artist-editor-title" ref={titleRef} tabIndex={-1} className="normal-case m-0 flex flex-wrap items-center gap-2 text-[28px] font-extrabold leading-[1.1] tracking-[-.01em] text-ink outline-none">
               {artist.stage_name}
               <SelloChip artist={artist} />
               {artist.featured && <span className={TAG.gold}>Destacado</span>}

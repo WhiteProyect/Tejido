@@ -19,7 +19,7 @@ export default function InfoCard({ label, hint, mobile, children }) {
 
   return (
     <section className="rounded-[8px] border-[1.5px] border-ink bg-[#fffdf7]">
-      <h2 className="m-0 font-sans text-[17px] leading-normal">
+      <h2 className="m-0 text-[17px] leading-normal">
         <button type="button" aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => setOpen(!open)}
           className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[7px] border-0 bg-transparent py-3 px-4 text-left font-sans text-[17px] font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
           <span>{label}{hint && <span className="font-normal"> {hint}</span>}</span>

@@ -371,6 +371,21 @@ class AdminPreference(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
+class MunicipalityImage(Base):
+    """Imagenes de cada municipio que sube el admin (Cloudinary, tejido/municipios): card_url (tarjeta del hub
+    #municipios, apaisada) y cover_url (portada de #municipio/<slug>). Sin fila o con el campo vacio, el
+    frontend usa un color solido."""
+    __tablename__ = "municipality_images"
+    __table_args__ = (
+        CheckConstraint(f"slug IN ({', '.join(repr(s) for s in MUNICIPALITY_LABELS)})", name="ck_municipality_images_slug"),
+    )
+
+    slug: Mapped[str] = mapped_column(String(20), primary_key=True)
+    card_url: Mapped[str | None] = mapped_column(String)
+    cover_url: Mapped[str | None] = mapped_column(String)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
 class HomeCarouselPick(Base):
     """Eleccion del admin para el carrusel del inicio (services/home_carousel.py). Cada fila apunta a UNA
     publicacion, UN talento o UN artista (FK con CASCADE: borrar el elemento borra la eleccion). La lista es

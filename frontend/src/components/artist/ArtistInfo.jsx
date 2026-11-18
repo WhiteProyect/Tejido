@@ -97,7 +97,7 @@ function ArtistTimeline({ timeline }) {
                   {item.fecha.split('-')[0]}
                 </span>
               )}
-              <h3 className={TL_TITLE}>{item.titulo}</h3>
+              <h3 className={`normal-case ${TL_TITLE}`}>{item.titulo}</h3>
               {item.descripcion && (
                 <p className="m-0 text-[14px] leading-[1.6] text-ax-dim">{item.descripcion}</p>
               )}
@@ -152,7 +152,7 @@ function ArtistTerritory({ connections, artistName }) {
                 </div>
               )}
             </div>
-            <h3 className={CONN_TITLE}>{conn.titulo}</h3>
+            <h3 className={`normal-case ${CONN_TITLE}`}>{conn.titulo}</h3>
             {conn.descripcion && (
               <p className="mt-0 mb-4 text-[14px] leading-[1.6] text-ax-dim">{conn.descripcion}</p>
             )}
@@ -204,7 +204,7 @@ function ArtistEvents({ events }) {
                 )}
               </div>
               <div className="flex-1">
-                <h3 className="mb-1! text-[16px]! font-bold text-ax-text">{event.title}</h3>
+                <h3 className="normal-case mb-1! text-[16px]! font-bold text-ax-text">{event.title}</h3>
                 <p className="m-0 text-[14px] text-ax-dim">{event.venue || event.location}</p>
                 {event.summary && <span className="mt-1.5 block text-[13px] leading-[1.4] text-ax-muted">{event.summary}</span>}
               </div>

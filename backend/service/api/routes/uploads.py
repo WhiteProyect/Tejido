@@ -24,6 +24,7 @@ SCOPE_ROLES = {
     # GESTOR solo si es lider de su rama (se revisa abajo con la base).
     "talent": {"ADMIN", "GESTOR"},
     "category_cover": {"ADMIN", "GESTOR"},
+    "municipality": {"ADMIN"},
 }
 # Scopes en los que un GESTOR necesita ser lider de su rama (de esta rama, si se indica en LEADER_BRANCH).
 LEADER_SCOPES = {
@@ -40,6 +41,7 @@ SCOPE_FOLDERS = {
     "avatar": "tejido/perfiles",
     "talent": "tejido/talento",
     "category_cover": "tejido/categorias",
+    "municipality": "tejido/municipios",
 }
 
 

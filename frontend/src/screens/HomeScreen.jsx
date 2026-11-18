@@ -26,7 +26,7 @@ export default function HomeScreen({ onExplore, publications = [] }) {
 
       <section className="bg-[linear-gradient(135deg,var(--sunset)_0%,var(--gold)_100%)] mt-[60px] mx-[4vw] mb-0 py-[100px] px-[8vw] rounded-[40px] text-center">
         <div className="max-w-[600px] my-0 mx-auto">
-          <h2 className="font-sans leading-[.98] text-white text-[length:clamp(40px,5vw,64px)] font-extrabold tracking-[-0.05em] mt-0 mx-0 mb-5">¿Listo para <em className="font-display italic underline underline-offset-8">tejer</em> historia?</h2>
+          <h2 className="leading-[.98] text-white text-[length:clamp(40px,5vw,64px)] font-extrabold tracking-[-.01em] mt-0 mx-0 mb-5">¿Listo para <em className="font-display italic underline underline-offset-8">tejer</em> historia?</h2>
           <p className="text-[rgba(255,255,255,0.9)] text-[18px] leading-[1.7] mt-0 mx-0 mb-8">
             Únete a la comunidad que construye el futuro del Bajo Cauca.
             Comparte, descubre, participa.

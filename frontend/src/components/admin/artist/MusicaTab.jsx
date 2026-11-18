@@ -107,7 +107,7 @@ function TrackRow({ track, readOnly, onEdit, onDelete }) {
           ? <img src={cdnImage(track.cover_image, { width: 160 })} alt="" loading="lazy" decoding="async" className="size-12 shrink-0 rounded-[10px] object-cover" />
           : <span className="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-[rgba(29,143,163,0.14)] text-[#146f80]" aria-hidden="true"><Icon name="music" className="size-5" /></span>}
         <div className="min-w-0">
-          <h3 className="m-0 flex flex-wrap items-center gap-2 font-sans text-[17px] font-bold leading-[1.25] text-ink">
+          <h3 className="normal-case m-0 flex flex-wrap items-center gap-2 text-[17px] font-bold leading-[1.25] text-ink">
             {track.title}
             {track.featured && <span className={TAG.gold}>Destacada</span>}
             {track.status === 'draft' && <span className={TAG.grey}>Borrador</span>}

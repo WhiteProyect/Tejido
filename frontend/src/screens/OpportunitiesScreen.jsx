@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AuthDialog from '../components/opportunities/AuthDialog.jsx';
 import OpportunityCard from '../components/opportunities/OpportunityCard.jsx';
-import { AnimatedBlock, BlockBar, FilterBar, HiloCard, PageHero, SkeletonCards } from '../components/territory/TerritoryParts.jsx';
+import { AnimatedBlock, BlockBar, FilterBar, HiloCard } from '../components/territory/TerritoryParts.jsx';
+import { SkeletonCards } from '../components/Skeleton.jsx';
+import ScreenIntro from '../components/ScreenIntro.jsx';
+import ScreenBackdrop from '../components/ScreenBackdrop.jsx';
 import { TS } from '../components/territory/territoryStyles.js';
 import { UNVERIFIED_TEXT, notifyUnverified } from '../components/VerifyEmailNotice.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -11,6 +14,7 @@ import { MUNICIPALITY_LIST } from '../utils/municipalities.js';
 import {
   EMPTY_OPPORTUNITY_FILTERS, opportunitiesUrl, opportunityHash, parseOpportunityFilters, sameOpportunityFilters,
 } from '../utils/opportunities.js';
+import Reveal from '../components/Reveal.jsx';
 
 // Oportunidades (#oportunidades): convocatorias, talleres, audiciones, concursos y cursos de los seis
 // municipios (GET /api/opportunities; los tipos, de GET /api/opportunity-types). Bloques: 1 · Abiertas
@@ -144,7 +148,7 @@ export default function OpportunitiesScreen({ user }) {
 
   let content;
   if (state.loading) {
-    content = <><p className="sr-only" role="status">Cargando oportunidades...</p><SkeletonCards pills={3} buttons /></>;
+    content = <SkeletonCards label="Cargando oportunidades..." pills={3} buttons />;
   } else if (state.error) {
     content = (
       <div className={TS.error} role="alert">
@@ -171,7 +175,7 @@ export default function OpportunitiesScreen({ user }) {
     ) : null;
     const grid = (items) => (
       <ul className={TS.grid}>
-        {items.map((item) => <li key={item.id} className={TS.cell}>{card(item)}</li>)}
+        {items.map((item) => <Reveal as="li" key={item.id} className={TS.cell}>{card(item)}</Reveal>)}
         {items.length === 1 && invite && <li className={TS.cell}>{invite}</li>}
       </ul>
     );
@@ -210,9 +214,10 @@ export default function OpportunitiesScreen({ user }) {
   }
 
   return (
-    <div className={TS.page}>
-      <PageHero kicker="Oportunidades culturales · Bajo Cauca" title="Impulsa tu talento y" italic="participa en la región"
-        text="Convocatorias, talleres, audiciones, concursos y cursos abiertos para creadores de nuestros seis municipios." />
+    <div className={`${TS.page} relative isolate`}>
+      <ScreenBackdrop color="morado" />
+      <ScreenIntro eyebrow="Oportunidades culturales · Bajo Cauca" title="IMPULSA TU TALENTO Y {PARTICIPA EN LA REGION}" color="morado" layout="aside"
+        description="Convocatorias, talleres, audiciones, concursos y cursos abiertos para creadores de nuestros seis municipios." />
       <FilterBar label="Filtros de oportunidades" onChange={update} onClear={clearFilters}
         selects={[
           { key: 'mun', label: 'Municipio', value: filters.mun, options: MUNICIPALITY_OPTIONS, placeholder: 'Todos los municipios' },

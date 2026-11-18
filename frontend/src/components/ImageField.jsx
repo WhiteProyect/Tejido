@@ -12,11 +12,15 @@ import { cdnImage } from '../utils/cloudinaryUrl.js';
 // valor anterior. scope "artist": con scopeRef (id) sube a la carpeta del artista; sin el (el alta de uno
 // nuevo) el backend usa una carpeta fija y la URL queda en el formulario hasta crearlo.
 // onUploaded (opcional) avisa solo de las subidas, para quien guarda al momento (el avatar).
+// onRemove (opcional): "Quitar imagen" lo llama en vez de vaciar el campo (quien guarda al momento pide
+// confirmacion). linkOption={false} oculta "Usar un enlace"; thumb={false}, la miniatura (quien usa el campo
+// muestra su propia vista previa).
 
 const LINK_BUTTON = 'cursor-pointer justify-self-start border-0 bg-transparent p-0 text-[13px] font-semibold text-ink underline decoration-[#d9cfbe] underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60';
 
 export default function ImageField({
-  label, value, onChange, onUploaded, scope, scopeRef, disabled = false, round = false, hint, required = false, id, className = '',
+  label, value, onChange, onUploaded, onRemove, scope, scopeRef, disabled = false, round = false, hint, required = false, id, className = '',
+  linkOption = true, thumb = true,
 }) {
   const autoId = useId();
   const fieldId = id || `imagen-${autoId.replace(/:/g, '')}`;
@@ -75,11 +79,13 @@ export default function ImageField({
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
       >
-        <span className={`grid size-20 shrink-0 place-items-center overflow-hidden border border-[#d9cfbe] bg-cream text-muted max480:size-16 ${round ? 'rounded-full' : 'rounded-[14px]'}`} aria-hidden="true">
-          {url && !failed
-            ? <img src={cdnImage(url, { width: 160 })} alt="" className="size-full object-cover" decoding="async" onError={() => setFailed(true)} />
-            : <Icon name="palette" className="size-7" />}
-        </span>
+        {thumb && (
+          <span className={`grid size-20 shrink-0 place-items-center overflow-hidden border border-[#d9cfbe] bg-cream text-muted max480:size-16 ${round ? 'rounded-full' : 'rounded-[14px]'}`} aria-hidden="true">
+            {url && !failed
+              ? <img src={cdnImage(url, { width: 160 })} alt="" className="size-full object-cover" decoding="async" onError={() => setFailed(true)} />
+              : <Icon name="palette" className="size-7" />}
+          </span>
+        )}
 
         <div className="grid min-w-0 flex-1 basis-[190px] gap-2">
           {uploading ? (
@@ -99,7 +105,8 @@ export default function ImageField({
                   <Icon name="arrow-left" className="size-3.5 rotate-90" /> {url ? 'Cambiar foto' : 'Subir foto'}
                 </button>
                 {url && (
-                  <button type="button" className={BTN_GHOST} disabled={disabled} onClick={() => { onChange(''); setMessage({ error: false, text: 'Imagen quitada.' }); }}>
+                  <button type="button" className={BTN_GHOST} disabled={disabled}
+                    onClick={() => { if (onRemove) { onRemove(); return; } onChange(''); setMessage({ error: false, text: 'Imagen quitada.' }); }}>
                     Quitar imagen
                   </button>
                 )}
@@ -122,10 +129,12 @@ export default function ImageField({
         />
       </div>
 
-      <button type="button" className={LINK_BUTTON} aria-expanded={showUrl} aria-controls={fieldId} disabled={disabled} onClick={() => setShowUrl(!showUrl)}>
-        {showUrl ? 'Ocultar el enlace' : 'Usar un enlace'}
-      </button>
-      {showUrl && (
+      {linkOption && (
+        <button type="button" className={LINK_BUTTON} aria-expanded={showUrl} aria-controls={fieldId} disabled={disabled} onClick={() => setShowUrl(!showUrl)}>
+          {showUrl ? 'Ocultar el enlace' : 'Usar un enlace'}
+        </button>
+      )}
+      {linkOption && showUrl && (
         <input
           id={fieldId}
           className={FORM_INPUT}

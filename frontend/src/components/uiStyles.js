@@ -8,11 +8,28 @@
 export const EYEBROW = 'text-[#6a7c75] text-[11px] font-extrabold tracking-[.18em] mt-0 mx-0 mb-[18px] uppercase';
 
 // Titulo grande de pantalla (legado: regla global `h1, h2`). Vale para h1 y h2.
-export const H1 = 'font-sans tracking-[-.055em] m-0 text-[length:clamp(46px,5.6vw,84px)] leading-[.98]';
+export const H1 = 'tracking-[-.01em] m-0 text-[length:clamp(46px,5.6vw,84px)] leading-[.98]';
 
 // Bloque de pagina (legado: .section) y su alto minimo en pantallas internas (.screen-section).
+// Es el contenedor ESTANDAR de las pantallas publicas del sistema de diseño: mismo relleno lateral (8vw; 6vw
+// en <= 800 px), asi el borde izquierdo del contenido queda igual en todas.
 export const SECTION = 'py-[100px] px-[8vw] max800:py-[70px] max800:px-[6vw]';
 export const SCREEN_SECTION = `${SECTION} min-h-[62vh]`;
+
+// ─── Sistema de diseño de las pantallas publicas (2026-11) ─────────────────────────────────────────────
+// Sin degradados: solo colores solidos. Excepciones: el naranja de "Listo para tejer historia" del inicio y
+// la identidad propia de Moneystack (MoneystackScreen).
+// Tres tamaños de titulo, los tres en Clash Display (font-title), pantalla y seccion en mayusculas: pantalla (el h1 de la entrada:
+// components/ScreenIntro.jsx), seccion (h2) y tarjeta (h3). La palabra clave del titulo de pantalla va en la misma
+// fuente, solo con uno de los cuatro colores (>= 3:1 sobre crema: texto grande).
+export const TITLE_SCREEN = 'm-0 font-title font-semibold uppercase text-[length:clamp(34px,4.6vw,68px)] leading-[1] tracking-[-.005em] [word-spacing:.12em] text-ink [overflow-wrap:break-word] hyphens-manual';
+export const TITLE_SECTION = 'm-0 font-title font-semibold uppercase text-[length:clamp(24px,2.8vw,38px)] leading-[1.08] tracking-[0em] [word-spacing:.1em] text-ink';
+export const TITLE_CARD = 'm-0 font-title font-semibold text-[20px] leading-[1.22] tracking-[0em] text-ink';
+export const INTRO_TEXT = 'm-0 max-w-[560px] text-[18px] leading-[1.6] text-[#53645c] max600:text-[17px]';
+// Colores de la palabra clave (contraste sobre papel #fff9ec: verde 7.1, naranja 4.7, celeste 3.6, morado 5.7).
+export const KEYWORD_COLORS = { verde: '#276749', naranja: '#b8502b', celeste: '#1d8fa3', morado: '#8a4f7d' };
+// Imagenes de tarjetas y portadas: un solo radio.
+export const IMAGE_RADIUS = 'rounded-[20px]';
 
 // Mensaje de estado (cargando, vacio) y su variante de error (legado: .status, .error).
 export const STATUS = 'py-[30px] px-0';
@@ -79,7 +96,7 @@ export const BTN_QUIET_SM = `${BTN_PILL} ${SIZE_SM_BORDER} border-transparent bg
 
 // Paneles de las pantallas privadas (perfil, dashboard del gestor): tarjeta crema y su titulo.
 export const PANEL = 'min-w-0 rounded-[28px] border border-[#e2d9ca] bg-[#fffaf2] p-8 max600:p-6';
-export const PANEL_TITLE = 'm-0 font-sans text-[26px] font-extrabold tracking-[-0.03em] text-ink';
+export const PANEL_TITLE = 'm-0 text-[26px] font-extrabold tracking-[-.01em] text-ink';
 // Campos de formulario de esas pantallas.
 export const FORM_LABEL = 'grid gap-1.5 text-[12px] font-bold uppercase tracking-[.12em] text-muted';
 export const FORM_INPUT = 'w-full rounded-[12px] font-sans border border-[#d9cfbe] bg-white py-2.5 px-3.5 text-[15px] font-medium normal-case tracking-normal text-ink outline-none focus:border-ink disabled:opacity-60';

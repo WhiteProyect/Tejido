@@ -111,7 +111,7 @@ function ArtistHero({ artist, featuredTrack }) {
             {artist.region && <span className="rounded-[999px] border border-ax-border px-3.5 py-1.5 text-[11px] font-bold tracking-[0.12em] text-ax-dim uppercase">{artist.region}</span>}
           </div>
 
-          <h1 className="mb-2! text-[length:clamp(48px,8vw,110px)]! leading-[1.2]! font-extrabold tracking-[-0.04em]! bg-[linear-gradient(135deg,#ffffff_0%,var(--ax-accent)_100%)] bg-clip-text [-webkit-text-fill-color:transparent] max768:text-[length:clamp(36px,12vw,72px)]!">{artist.stage_name}</h1>
+          <h1 className="normal-case mb-2! text-[length:clamp(48px,8vw,110px)]! leading-[1.2]! font-extrabold tracking-[-.01em]! bg-[linear-gradient(135deg,#ffffff_0%,var(--ax-accent)_100%)] bg-clip-text [-webkit-text-fill-color:transparent] max768:text-[length:clamp(36px,12vw,72px)]!">{artist.stage_name}</h1>
           {artist.real_name && artist.real_name !== artist.stage_name && (
             <p className="mt-0 mb-8 text-[18px] font-normal text-ax-dim">{artist.real_name}</p>
           )}

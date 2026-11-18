@@ -56,7 +56,7 @@ function ArtistRow({ artist, busy, onArchive, onRestore, onReview }) {
       <div className="flex min-w-0 items-center gap-4">
         <ArtistAvatar artist={artist} />
         <div className="min-w-0">
-          <h3 className="m-0 flex flex-wrap items-center gap-2 font-sans text-[18px] font-bold leading-[1.25] tracking-[-0.02em] text-ink">
+          <h3 className="m-0 flex flex-wrap items-center gap-2 text-[18px] font-bold leading-[1.25] tracking-[-.01em] text-ink">
             {artist.stage_name}
             <SelloChip artist={artist} />
             {inReview && <span className={REVIEW_TAG}>En revisión</span>}

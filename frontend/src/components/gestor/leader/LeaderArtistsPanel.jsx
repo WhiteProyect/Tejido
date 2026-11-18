@@ -27,7 +27,7 @@ function ArtistItem({ artist, busy, onEdit, onResubmit }) {
       <div className="flex min-w-0 flex-1 basis-[300px] items-center gap-4">
         <ArtistAvatar artist={{ ...artist, active: true }} />
         <div className="min-w-0">
-          <h3 className="m-0 font-sans text-[18px] font-bold leading-[1.25] text-ink [overflow-wrap:anywhere]">{artist.stage_name}</h3>
+          <h3 className="normal-case m-0 text-[18px] font-bold leading-[1.25] text-ink [overflow-wrap:anywhere]">{artist.stage_name}</h3>
           <p className="mt-1 mb-0 text-[14px] text-[#53645c]">{[artist.genre, MUNICIPALITY_NAMES[artist.municipality]].filter(Boolean).join(' · ') || 'Sin género'}</p>
           {artist.status === 'REVIEW' && <p className="mt-1 mb-0 text-[14px] text-[#53645c]">El equipo de TEJIDO lo revisa antes de publicarlo.</p>}
           {artist.status === 'REJECTED' && (

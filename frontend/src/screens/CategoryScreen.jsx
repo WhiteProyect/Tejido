@@ -4,18 +4,21 @@ import ArtistCard from '../components/artists/ArtistCard.jsx';
 import Icon from '../components/Icon.jsx';
 import PublicationCard from '../components/PublicationCard.jsx';
 import ParticipateBlock from '../components/branch/ParticipateBlock.jsx';
+import { SkeletonCards, SkeletonChips, SkeletonPublications } from '../components/Skeleton.jsx';
 import ScreenIntro from '../components/ScreenIntro.jsx';
-import { SCREEN_SECTION, STATUS, STATUS_ERROR } from '../components/uiStyles.js';
+import { SCREEN_SECTION, STATUS_ERROR, TITLE_SECTION } from '../components/uiStyles.js';
 import { branchLabel, branchSlug, useCulturalBranches } from '../utils/culturalBranches.js';
 import { getInitials } from '../utils/initials.js';
 import { getMunicipalityFromLocation, stampMunicipality } from '../utils/passportUtils.js';
 import { cdnImage } from '../utils/cloudinaryUrl.js';
 import { fetchPublicArtists } from '../services/artistApi.js';
+import Reveal from '../components/Reveal.jsx';
 
 // Una categoria cultural (#categoria/<slug>): arriba sus gestores (GET /api/gestores?branch=),
 // abajo sus publicaciones, filtradas de las que App ya cargo (cultural_category) y por el
 // buscador de la pantalla (titulo).
-const SUBTITLE = 'm-0 text-[11px] font-extrabold uppercase tracking-[.18em] text-[#6a7c75]';
+// Titulos de seccion del sistema de diseño (h2 en la fuente de subtitulo).
+const SUBTITLE = TITLE_SECTION;
 
 // Cada gestor enlaza a su perfil (#gestor/<slug>); sin slug (perfil oculto) queda sin enlace.
 // El lider de la rama llega primero desde la API y lleva una insignia.
@@ -84,11 +87,11 @@ function MusicArtists() {
           Ver todos los artistas <Icon name="arrow-right" className="size-4" />
         </a>
       </div>
-      {state.loading && <p className={STATUS} aria-busy="true">Cargando artistas...</p>}
+      {state.loading && <SkeletonCards label="Cargando artistas..." count={2} pills={1} />}
       {state.error && <p className={STATUS_ERROR} role="alert">{state.error}</p>}
       {!state.loading && !state.error && (state.artists.length ? (
         <ul className="m-0 grid list-none grid-cols-3 gap-5 p-0 max-[1023px]:grid-cols-2 max-[539px]:grid-cols-1">
-          {state.artists.slice(0, MUSIC_PREVIEW).map((artist) => <li key={artist.slug} className="flex min-w-0"><ArtistCard artist={artist} /></li>)}
+          {state.artists.slice(0, MUSIC_PREVIEW).map((artist) => <Reveal as="li" key={artist.slug} className="flex min-w-0"><ArtistCard artist={artist} /></Reveal>)}
         </ul>
       ) : (
         <EmptyNote icon="music" title="Aún no hay artistas de TEJIDO en esta rama" text="Cuando el equipo publique los primeros perfiles, aparecerán aquí." />
@@ -126,11 +129,11 @@ export default function CategoryScreen({ categoryKey, publications = [], loading
       <a className="mb-8 inline-flex items-center gap-2 text-[14px] font-semibold text-ink no-underline hover:underline" href="#explorar">
         <Icon name="arrow-left" className="size-4" /> Todas las categorías
       </a>
-      <ScreenIntro eyebrow="Categoría cultural" title={label} description={`Gestores y publicaciones de ${label.toLocaleLowerCase('es')} en Caucasia y el Bajo Cauca.`} />
+      <ScreenIntro eyebrow="Categoría cultural" title={`{${label}}`} color="verde" description={`Gestores y publicaciones de ${label.toLocaleLowerCase('es')} en Caucasia y el Bajo Cauca.`} />
 
       <section className="mb-14" aria-labelledby="categoria-gestores">
         <h2 id="categoria-gestores" className={`${SUBTITLE} mb-5 text-center`}>Quiénes la mueven</h2>
-        {gestores.loading && <p className={`${STATUS} text-center`} aria-busy="true">Cargando gestores...</p>}
+        {gestores.loading && <SkeletonChips label="Cargando gestores..." count={3} />}
         {gestores.error && <p className={`${STATUS_ERROR} text-center`} role="alert">{gestores.error}</p>}
         {!gestores.loading && !gestores.error && (gestores.gestores.length ? (
           <ul className="m-0 flex list-none flex-wrap justify-center gap-6 p-0">
@@ -177,12 +180,12 @@ export default function CategoryScreen({ categoryKey, publications = [], loading
             </label>
           )}
         </div>
-        {loading && <p className={STATUS} aria-busy="true">Cargando publicaciones...</p>}
+        {loading && <SkeletonPublications />}
         {!loading && error && <p className={STATUS_ERROR} role="alert">{error}. Verifica que el backend Python esté activo en el puerto 8765.</p>}
         {!loading && !error && (items.length ? (
           // Misma reticula que las tarjetas de publicaciones: 2 columnas desde 1201 px.
           <div className="grid grid-cols-2 gap-5 max1200:grid-cols-1">
-            {items.map((publication) => <PublicationCard key={publication.id} publication={publication} user={user} />)}
+            {items.map((publication) => <Reveal key={publication.id} className="flex min-w-0"><PublicationCard publication={publication} user={user} /></Reveal>)}
           </div>
         ) : categoryItems.length ? (
           // Hay publicaciones, pero la busqueda no encontro ninguna: no es una categoria vacia.

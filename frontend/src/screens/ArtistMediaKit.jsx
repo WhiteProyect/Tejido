@@ -63,7 +63,7 @@ export default function ArtistMediaKit({ slug }) {
           )}
           <div>
             <span className="text-[11px] font-bold tracking-[0.15em] uppercase text-ax-accent block mb-2">Media Kit</span>
-            <h1 className="text-[length:clamp(32px,5vw,52px)]! font-extrabold tracking-[-0.03em]! mb-1!">{artist.stage_name}</h1>
+            <h1 className="normal-case text-[length:clamp(32px,5vw,52px)]! font-extrabold tracking-[-.01em]! mb-1!">{artist.stage_name}</h1>
             {artist.real_name && <p className="text-[16px] text-[rgba(255,255,255,0.5)] mt-0 mx-0 mb-4">{artist.real_name}</p>}
             <div className="flex gap-3 flex-wrap max600:justify-center">
               {artist.genre && <span className={MK_META}>{artist.genre}</span>}

@@ -131,7 +131,7 @@ export function ResetPasswordScreen({ onSessionClosed }) {
             action={<a className={BTN_INK_MD} href="#login">Ir al inicio de sesión</a>} />
         ) : (
           <form className={`${PANEL} grid gap-5`} onSubmit={submit} noValidate aria-labelledby={`${id}-t`}>
-            <h1 id={`${id}-t`} className="m-0 font-sans text-[30px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink">Crea una contraseña nueva</h1>
+            <h1 id={`${id}-t`} className="m-0 text-[30px] font-extrabold leading-[1.1] tracking-[-.01em] text-ink">Crea una contraseña nueva</h1>
             <p className="m-0 text-[15px] leading-[1.55] text-[#53645c]">Al guardarla se cierran las sesiones abiertas de tu cuenta y luego inicias sesión con la nueva.</p>
             <div className="grid gap-1.5">
               <label htmlFor={`${id}-password`} className={FORM_LABEL}>Contraseña nueva</label>

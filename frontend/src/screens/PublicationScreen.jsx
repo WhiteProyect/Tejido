@@ -7,6 +7,7 @@ import PublicationActions from '../components/PublicationActions.jsx';
 import ReportDataLink from '../components/ReportDataLink.jsx';
 import OpportunityApply from '../components/opportunities/OpportunityApply.jsx';
 import { OpportunityPills, OpportunityRequirements, OpportunitySummary } from '../components/opportunities/OpportunityDetail.jsx';
+import { SkeletonDetail } from '../components/Skeleton.jsx';
 import { BTN_INK_OUTLINE_MD, SECTION, placeColors } from '../components/uiStyles.js';
 import { apiRequest } from '../utils/api.js';
 import { cdnImage } from '../utils/cloudinaryUrl.js';
@@ -118,7 +119,7 @@ export default function PublicationScreen({ id, user, canGoBack }) {
     else window.location.hash = 'explorar';
   }
 
-  if (state.loading) return <section className={`${SECTION} min-h-[62vh]`} aria-busy="true"><p className="m-0 text-[14px] text-muted">Cargando...</p></section>;
+  if (state.loading) return <section className={`${SECTION} min-h-[62vh]`} aria-busy="true"><SkeletonDetail label="Cargando la publicación..." /></section>;
   if (state.unavailable) return <Unavailable />;
   if (state.error) {
     return (
@@ -185,7 +186,7 @@ export default function PublicationScreen({ id, user, canGoBack }) {
               {isPlace && <PlacePill category={pub.place_category} />}
             </div>
           )}
-          <h1 className="mt-4 mb-0 font-sans text-[length:clamp(36px,5vw,64px)] font-extrabold leading-[1.02] tracking-[-.045em] text-ink [overflow-wrap:anywhere]">{pub.title}</h1>
+          <h1 className="normal-case mt-4 mb-0 font-title font-bold text-[length:clamp(36px,5vw,64px)] leading-[1.06] tracking-[-.01em] text-ink [overflow-wrap:anywhere]">{pub.title}</h1>
           {pub.summary && <p className="font-display mt-4 mb-0 text-[length:clamp(19px,2.2vw,24px)] font-bold italic leading-[1.4] text-[#2d5a3d]">{pub.summary}</p>}
         </header>
 

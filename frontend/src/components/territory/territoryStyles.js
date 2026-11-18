@@ -5,15 +5,13 @@ const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-
 
 export const TS = {
   focus: FOCUS,
-  page: 'mx-auto w-full max-w-[1300px] px-10 pt-14 pb-24 max-[1023px]:max-w-[768px] max-[1023px]:px-6 max-[767px]:px-4 max-[767px]:pt-8 max-[767px]:pb-16',
+  // Contenedor estandar del sistema de diseño (el SECTION de uiStyles.js): mismo borde izquierdo en todas.
+  page: 'w-full pt-[100px] pb-24 px-[8vw] max800:px-[6vw] max800:pt-[70px] max800:pb-16',
 
-  // Entrada
-  hero: 'grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-end gap-10 rounded-[24px] bg-[#f3e4c8] p-10 max-[1023px]:grid-cols-[minmax(0,1fr)] max-[1023px]:gap-4 max-[1023px]:p-7 max-[767px]:p-5',
+  // Encabezado de los dialogos (la entrada de pantalla es components/ScreenIntro.jsx).
   // Ocre de texto (TERRITORY.ochreText): el #b8502b no llega a 4,5:1 sobre la caja crema.
   kicker: 'm-0 text-[13px] font-extrabold uppercase tracking-[.16em] text-[#a44727]',
-  heroTitle: 'mt-3 mb-0 font-sans text-[40px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#173f36] [overflow-wrap:anywhere] max-[1023px]:text-[32px] max-[767px]:text-[26px]',
   heroItalic: 'font-display font-bold italic',
-  heroText: 'm-0 text-[17px] leading-[1.55] text-[#3f514a] max-[767px]:text-[16px]',
 
   // Filtros
   filters: 'mt-6 rounded-[18px] border border-[#ddd5c7] bg-white p-4',
@@ -39,7 +37,7 @@ export const TS = {
   sheetBackdrop: 'fixed inset-0 z-[85] bg-[rgba(12,36,30,.5)]',
   sheet: 'fixed inset-x-0 bottom-0 z-[86] max-h-[88vh] overflow-y-auto rounded-t-[24px] border-t-2 border-[#173f36] bg-[#fff9ec] px-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))]',
   sheetGrip: 'mx-auto mb-4 block h-1.5 w-12 rounded-full bg-[#ddd5c7]',
-  sheetTitle: 'm-0 mb-4 font-sans text-[22px] font-extrabold text-[#173f36]',
+  sheetTitle: 'm-0 mb-4 text-[22px] font-extrabold text-[#173f36]',
   btnSolid: `inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#173f36] px-6 font-sans text-[16px] font-bold text-[#fff9ec] no-underline hover:bg-[#2d5a3d] ${FOCUS}`,
   btnCream: `inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#f3e4c8] px-6 font-sans text-[16px] font-bold text-[#173f36] no-underline hover:bg-[#ead7b3] ${FOCUS}`,
   btnOutline: `inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-[#173f36] bg-white px-5 font-sans text-[16px] font-bold text-[#173f36] no-underline hover:bg-[#f3e4c8] ${FOCUS}`,
@@ -64,7 +62,8 @@ export const TS = {
   noImage: 'flex size-full min-h-[120px] items-center justify-center text-[#4d5a55]',
   band: 'flex flex-wrap items-center gap-2 px-5 py-3 max-[1023px]:px-4',
   body: 'flex flex-1 flex-col gap-3 p-5 max-[1023px]:p-4',
-  title: 'm-0 font-sans text-[21px] font-extrabold leading-[1.2] tracking-[-0.01em] [overflow-wrap:anywhere] max-[1023px]:text-[19px]',
+  // Titulo de tarjeta del sistema de diseño (TITLE_CARD de uiStyles.js).
+  title: 'm-0 font-bold text-[20px] leading-[1.22] tracking-[-.015em] text-ink [overflow-wrap:anywhere]',
   summary: 'm-0 line-clamp-3 text-[15px] leading-[1.5] [overflow-wrap:anywhere]',
   dateBox: 'm-0 rounded-[10px] border-l-4 bg-[#f3e4c8] px-4 py-2.5 text-[15px] font-bold leading-[1.4] [overflow-wrap:anywhere]',
   place: 'mt-auto mb-0 text-[15px] font-bold leading-[1.4] [overflow-wrap:anywhere]',
@@ -78,6 +77,4 @@ export const TS = {
   error: 'mt-8 rounded-[20px] border-2 border-[#d85b36] bg-white p-6 text-center',
   errorTitle: 'm-0 text-[18px] font-extrabold text-[#173f36]',
   notice: 'mt-6 mb-0 rounded-[14px] border border-[#ddd5c7] bg-[#f3e4c8] px-5 py-4 text-[16px] font-semibold leading-[1.45] text-[#173f36]',
-  skeleton: 'overflow-hidden rounded-[20px] border border-[#ddd5c7] bg-[#fff9ec]',
-  skeletonBlock: 'rounded-[8px] bg-[#f3e4c8] motion-safe:animate-pulse motion-safe:[animation-duration:2.4s]',
 };

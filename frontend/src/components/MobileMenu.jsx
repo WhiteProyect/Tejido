@@ -157,7 +157,7 @@ export default function MobileMenu({ open, onClose, bandHeight = 88, active, mun
 
             <section aria-labelledby="menu-territorios" className="mt-5 rounded-2xl bg-[#efe9dc] p-3">
               <div className="flex items-center justify-between gap-3">
-                <h2 id="menu-territorios" className="m-0 font-sans text-[11px] font-extrabold uppercase tracking-[.14em] text-ink">Territorios del Bajo Cauca</h2>
+                <h2 id="menu-territorios" className="m-0 text-[11px] font-extrabold uppercase tracking-[.14em] text-ink">Territorios del Bajo Cauca</h2>
                 <a href="#municipios" className="inline-flex min-h-11 items-center px-1 text-[13px] font-bold text-ink no-underline hover:text-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" onClick={close}>Ver todos →</a>
               </div>
               <ul className="m-0 mt-1 flex list-none flex-wrap gap-2 p-0">

@@ -167,7 +167,7 @@ function PublicationItem({ publication, user, branch, busy, onEdit, onAction }) 
             {date && <><span aria-hidden="true">·</span><span className="normal-case tracking-normal font-semibold">{date}</span></>}
             {outside && <span className={OUTSIDE_TAG}>Fuera de tu categoría</span>}
           </p>
-          <h3 className="m-0 font-sans text-[19px] font-bold leading-[1.25] tracking-[-0.02em] text-ink">{publication.title}</h3>
+          <h3 className="normal-case m-0 text-[19px] font-bold leading-[1.25] tracking-[-.01em] text-ink">{publication.title}</h3>
           {publication.status === 'REJECTED' && (
             <p className="mt-2 mb-0 text-[14px] leading-[1.5] text-[#a8431f]"><strong>Motivo:</strong> {publication.moderation_note || 'El equipo no dejó una nota.'}</p>
           )}
@@ -238,7 +238,7 @@ function MyCategory({ category }) {
                       <span>{KIND_LABELS[publication.kind] || publication.kind}</span>
                       {date && <><span aria-hidden="true">·</span><span className="normal-case tracking-normal font-semibold">{date}</span></>}
                     </p>
-                    <h3 className="m-0 font-sans text-[17px] font-bold leading-[1.3] text-ink">{publication.title}</h3>
+                    <h3 className="normal-case m-0 text-[17px] font-bold leading-[1.3] text-ink">{publication.title}</h3>
                     <p className="mt-1 mb-0 text-[14px] text-[#53645c]">Por <strong className="text-ink">{publication.author}</strong></p>
                   </div>
                   <span className={`rounded-full py-1 px-3 text-[12px] font-bold ${statusTone}`}>{statusLabel}</span>
