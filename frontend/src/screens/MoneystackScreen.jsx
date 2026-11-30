@@ -106,7 +106,7 @@ export default function MoneystackScreen({ user }) {
         {error ? (
           <p className="py-7.5 text-[#ff7a5c]">{error}. Verifica que el backend Python esté activo en el puerto 8765.</p>
         ) : artists.length === 0 ? (
-          <p className="text-[rgba(255,255,255,0.4)] italic">Pronto habrá artistas aquí</p>
+          <p className="text-[rgba(255,255,255,0.4)]">Pronto habrá artistas aquí</p>
         ) : (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
             {artists.filter(artist => artist.slug).map(artist => (

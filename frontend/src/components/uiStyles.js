@@ -8,13 +8,18 @@
 export const EYEBROW = 'text-[#6a7c75] text-[11px] font-extrabold tracking-[.18em] mt-0 mx-0 mb-[18px] uppercase';
 
 // Titulo grande de pantalla (legado: regla global `h1, h2`). Vale para h1 y h2.
-export const H1 = 'tracking-[-.01em] m-0 text-[length:clamp(46px,5.6vw,84px)] leading-[.98]';
+// Titulo grande de dashboards, legales y 404. Minimo 28 px: en mayusculas y en movil, una palabra larga
+// ("GASTRONOMÍA", "EMPRENDIMIENTO") no cabia a 46 px junto a la foto; si aun asi no cabe, se parte.
+export const H1 = 'tracking-[-.01em] m-0 text-[length:clamp(28px,5.6vw,84px)] leading-[.98] [overflow-wrap:break-word] min-w-0';
 
 // Bloque de pagina (legado: .section) y su alto minimo en pantallas internas (.screen-section).
 // Es el contenedor ESTANDAR de las pantallas publicas del sistema de diseño: mismo relleno lateral (8vw; 6vw
 // en <= 800 px), asi el borde izquierdo del contenido queda igual en todas.
 export const SECTION = 'py-[100px] px-[8vw] max800:py-[70px] max800:px-[6vw]';
 export const SCREEN_SECTION = `${SECTION} min-h-[62vh]`;
+// Ancho maximo del contenido de las pantallas publicas que no lo limitan por su cuenta (Talento, Municipio,
+// Publicacion): va dentro del relleno lateral del SECTION.
+export const CONTENT_WRAP = 'mx-auto w-full max-w-[1200px]';
 
 // ─── Sistema de diseño de las pantallas publicas (2026-11) ─────────────────────────────────────────────
 // Sin degradados: solo colores solidos. Excepciones: el naranja de "Listo para tejer historia" del inicio y

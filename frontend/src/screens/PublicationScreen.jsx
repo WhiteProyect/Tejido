@@ -8,7 +8,7 @@ import ReportDataLink from '../components/ReportDataLink.jsx';
 import OpportunityApply from '../components/opportunities/OpportunityApply.jsx';
 import { OpportunityPills, OpportunityRequirements, OpportunitySummary } from '../components/opportunities/OpportunityDetail.jsx';
 import { SkeletonDetail } from '../components/Skeleton.jsx';
-import { BTN_INK_OUTLINE_MD, SECTION, placeColors } from '../components/uiStyles.js';
+import { BTN_INK_OUTLINE_MD, CONTENT_WRAP, SECTION, placeColors } from '../components/uiStyles.js';
 import { apiRequest } from '../utils/api.js';
 import { cdnImage } from '../utils/cloudinaryUrl.js';
 import { KIND_COLORS, KIND_LABELS } from '../utils/constants.js';
@@ -162,7 +162,7 @@ export default function PublicationScreen({ id, user, canGoBack }) {
 
   return (
     <article className={`${SECTION} min-h-[62vh]`} style={{ '--kind': kindColor }}>
-      <div className="mx-auto max-w-[1100px]">
+      <div className={CONTENT_WRAP}>
         <button type="button" onClick={goBack} className={`mb-8 inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-[14px] font-semibold text-ink hover:underline ${FOCUS}`}>
           <Icon name="arrow-left" className="size-4" /> Volver
         </button>
@@ -187,7 +187,7 @@ export default function PublicationScreen({ id, user, canGoBack }) {
             </div>
           )}
           <h1 className="normal-case mt-4 mb-0 font-title font-bold text-[length:clamp(36px,5vw,64px)] leading-[1.06] tracking-[-.01em] text-ink [overflow-wrap:anywhere]">{pub.title}</h1>
-          {pub.summary && <p className="font-display mt-4 mb-0 text-[length:clamp(19px,2.2vw,24px)] font-bold italic leading-[1.4] text-[#2d5a3d]">{pub.summary}</p>}
+          {pub.summary && <p className="font-display mt-4 mb-0 text-[length:clamp(19px,2.2vw,24px)] font-bold leading-[1.4] text-[#2d5a3d]">{pub.summary}</p>}
         </header>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">

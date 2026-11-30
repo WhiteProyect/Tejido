@@ -14,7 +14,7 @@ export default function OtherMunicipalities({ current }) {
       <h2 id="municipio-otros" className="m-0 text-[13px] font-bold uppercase leading-[1.5] tracking-[.16em] text-ink">
         Sigue tejiendo el Bajo Cauca (los otros 5 municipios)
       </h2>
-      <p className="mt-2 mb-0 font-display text-[19px] italic leading-[1.5] text-ink">
+      <p className="mt-2 mb-0 font-display text-[19px] leading-[1.5] text-ink">
         «Salta a otro rincón del territorio para seguir tejiendo el Bajo Cauca»
       </p>
       <ul className="mt-5 flex list-none flex-wrap justify-center gap-3 p-0 max480:flex-col max480:items-center">

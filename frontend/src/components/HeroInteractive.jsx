@@ -9,15 +9,17 @@
 
 import { Fragment, useState, useEffect, useCallback, useRef } from 'react';
 import Icon from './Icon.jsx';
-import { BTN_GHOST, BTN_INK_LG } from './uiStyles.js';
+import { TitleText } from './ScreenIntro.jsx';
+import { BTN_GHOST, BTN_INK_LG, BTN_INK_MD } from './uiStyles.js';
 import Threads from './Threads.jsx';
 import { HERO_CARDS, HERO_SCENES } from '../utils/heroCards.js';
 
 const GREETING = {
   pose: 'hilo-saluda.png',
-  // Solo el saludo va en tres niveles (voz dual de la marca); las sub-escenas usan `message`.
-  title: ['¡Bienvenido!', 'Soy Hilo.'], // dos lineas
-  subtitle: 'Soy el hilo que une al Bajo Cauca.',
+  // Solo el saludo va en tarjeta (chip, titulo, descripcion, pregunta y dos botones); las sub-escenas usan
+  // `message`. En el titulo, lo que va entre llaves sale en dorado.
+  title: '¡Hola! Te damos la bienvenida, {Soy Hilo}.',
+  subtitle: 'Soy el hilo que une a las personas, la cultura y el talento del territorio.',
   question: '¿Qué quieres descubrir hoy?',
 };
 const TRANSITION_MS = 400;
@@ -42,7 +44,7 @@ const CARD_LABEL = 'text-[16px] font-bold leading-[1.2] text-ink [text-wrap:bala
 const CARD_SUB = 'font-sans text-[14px] font-normal not-italic leading-[1.3] text-[#53645c] [text-wrap:balance] max-[767px]:text-[13px]';
 // Saludo: 4 + 3 tarjetas del mismo ancho (la segunda fila centrada); <= 767 px, 2 columnas compactas
 // con la ultima centrada. Por encima de 1024 px el contenido mide 620 px (el ancho de siempre, del que
-// depende GREETING_POSITION) y la cuadricula sale 90 px por cada lado hasta 800 px, centrada.
+// sirve de referencia) y la cuadricula sale 90 px por cada lado hasta 800 px, centrada.
 const GREETING_GRID = 'mx-auto mt-7 flex w-full max-w-[800px] min-[1025px]:-mx-[90px] min-[1025px]:w-[800px] flex-wrap justify-center gap-4 max-[767px]:grid max-[767px]:grid-cols-2 max-[767px]:gap-3';
 const GREETING_ITEM = 'w-[calc((100%-3rem)/4)] max-[767px]:w-auto max-[767px]:last:col-span-2 max-[767px]:last:w-[calc(50%-0.375rem)] max-[767px]:last:justify-self-center';
 const SCENE_GRID = {
@@ -57,14 +59,20 @@ const HERO_ART = 'absolute inset-0 h-full w-full object-cover object-[30%_100%] 
 const HALO = '[text-shadow:0_0_14px_rgba(255,249,236,1),0_0_6px_rgba(255,249,236,1),0_0_3px_rgba(255,249,236,1)]';
 // Pildora de estadisticas del saludo: fondo solido para que los numeros se lean sobre el arte.
 // Etiquetas en text-muted (~4.6:1 sobre paper); el dorado #b8860b daba ~3.1:1 a 11 px.
-// Saludo de la escena greeting en desktop (>1024 px): bloque a la derecha, CENTRADO en la franja
-// libre entre Hilo y el borde de la pantalla. Hilo (250 px, mano incluida) termina en ~50% + 130 px,
-// asi que la franja va de ahi al borde y su centro esta en 75vw + 65 px. El contenedor del
-// contenido tiene transform, por eso el bloque se ubica respecto a esa columna centrada:
-// left = 50% (su centro) + 25vw + 65 px; top = mitad del avatar (125 px). El ancho deja el mismo
-// hueco a Hilo y al borde. Para moverlo, ajusta solo `left`/`top`/`w` de esta constante.
-// En <=1024 px vuelve al flujo, centrado bajo Hilo.
-const GREETING_POSITION = 'absolute left-[calc(60%+26vw+69px)] top-[250px] w-[min(333px,calc(60vw-260px))] -translate-x-1/2 -translate-y-1/2 text-left max1024:static max1024:w-auto max1024:max-w-[600px] max1024:mx-auto max1024:translate-none max1024:text-center';
+// Saludo de la escena greeting: tarjeta (burbuja de Hilo) de papel calido con borde y sombra suaves.
+// > 1024 px: Hilo queda en el centro exacto de la pagina y la tarjeta a su derecha. GREETING_ROW es una cuadricula
+// de tres columnas (vacia | Hilo | tarjeta) que sale del contenido de 620 px hasta el ancho de la pantalla (menos
+// 64 px, tope 1300 px) y se centra sobre el: como las columnas de los lados miden lo mismo, Hilo cae en el centro.
+// La tarjeta (hasta 460 px: los dos botones caben en una fila) queda centrada en alto con Hilo y su cola apunta
+// hacia el; si la columna es mas angosta, la tarjeta se estrecha y crece en alto, sin tapar nada (va en el flujo).
+// <= 1024 px: la tarjeta va debajo de Hilo, centrada y sin cola.
+const GREETING_ROW = 'min-[1025px]:relative min-[1025px]:left-1/2 min-[1025px]:grid min-[1025px]:w-[calc(100vw-64px)] min-[1025px]:max-w-[1300px] min-[1025px]:-translate-x-1/2 min-[1025px]:grid-cols-[1fr_auto_1fr] min-[1025px]:items-center min-[1025px]:gap-6';
+const GREETING_HILO = 'min-[1025px]:col-start-2 min-[1025px]:mb-0';
+const GREETING_POSITION = 'relative w-full max-w-[520px] mx-auto text-center min-[1025px]:col-start-3 min-[1025px]:mx-0 min-[1025px]:max-w-[460px] min-[1025px]:justify-self-start min-[1025px]:text-left';
+const GREETING_CARD = 'rounded-[24px] border border-[rgba(23,63,54,.1)] bg-[#fffdf8] py-5 px-6 [box-shadow:0_16px_40px_rgba(23,63,54,.12)]';
+const GREETING_TAIL = 'absolute top-[32px] left-[-9px] h-[18px] w-[9px] border border-r-0 border-[rgba(23,63,54,.1)] bg-[#fffdf8] [clip-path:polygon(100%_0,0_50%,100%_100%)] max1024:hidden';
+const GREETING_CHIP = 'mx-auto mb-3 flex w-fit items-center rounded-full border border-[#d4a843] bg-[rgba(212,168,67,.15)] py-1 px-3 text-[11px] font-bold uppercase leading-[1.4] tracking-[.12em] text-[#7a5c12]';
+const GREETING_OUTLINE = 'inline-flex items-center rounded-full border border-ink bg-transparent py-2.5 px-5 text-[15px] font-bold text-ink no-underline transition-colors duration-200 hover:bg-[rgba(23,63,54,.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transition-none';
 // CTA del saludo.
 const HERO_CTA = BTN_INK_LG;
 const STAT = 'flex min-w-0 flex-col items-center';
@@ -186,22 +194,29 @@ export default function HeroInteractive({ onExplore, publications = [] }) {
         style={{ transform: `translateY(${-parallaxShift * 0.5}px)`, transition: 'opacity 0.6s ease, transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)' }}
       >
         {/* Avatar de Hilo — sin caja ni circulo: flota directo sobre los hilos */}
-        <div className={`flex flex-col items-center ${isGreeting ? 'mb-6' : 'mb-8'}`}>
+        <div className={`flex flex-col items-center ${isGreeting ? `mb-6 ${GREETING_ROW}` : 'mb-8'}`}>
           <img
-            className="h-[300px] w-auto mb-5 object-contain animate-[heroHiloFloat_3.6s_ease-in-out_infinite] motion-reduce:animate-none drop-shadow-[0_18px_28px_rgba(12,36,30,0.2)] max768:h-[210px]"
+            className={`h-[300px] w-auto mb-5 ${isGreeting ? GREETING_HILO : ''} object-contain animate-[heroHiloFloat_3.6s_ease-in-out_infinite] motion-reduce:animate-none drop-shadow-[0_18px_28px_rgba(12,36,30,0.2)] max768:h-[210px]`}
             src={`/images/hilo/${currentData.pose}`}
             alt="Hilo, guía de TEJIDO"
           />
 
-          {/* Mensaje de Hilo: en el saludo, tres niveles (texto comun en negrita, texto comun, pregunta),
-              a la derecha en desktop (GREETING_POSITION) y bajo Hilo en pantallas medianas y chicas. */}
+          {/* Mensaje de Hilo: en el saludo, la tarjeta (a la derecha de Hilo en desktop, debajo en pantallas
+              medianas y chicas); en las sub-escenas, un parrafo con halo. */}
           {isGreeting ? (
-            <div className={`${GREETING_POSITION} ${HALO}`}>
-              <p className="m-0 font-sans text-[length:clamp(65px,3.4vw,50px)] font-bold leading-[1.08] tracking-[-0.03em] text-ink">
-                {currentData.title[0]}<br />{currentData.title[1]}
-              </p>
-              <p className="mt-3 mb-0 font-display text-[length:clamp(20px,2vw,26px)] italic leading-[1.25] text-ink">{currentData.subtitle}</p>
-              <p className="mt-3 mb-0 text-[17px] font-semibold leading-[1.4] text-ink">{currentData.question}</p>
+            <div className={`${GREETING_POSITION} ${GREETING_CARD}`} data-hero-saludo>
+              <span className={GREETING_TAIL} aria-hidden="true" />
+              <p className={GREETING_CHIP}>Bienvenido al Bajo Cauca</p>
+              {/* h2: el h1 de la pagina es el nombre del sitio. Hereda Clash Display y las mayusculas de los titulos. */}
+              <h2 className="m-0 text-[length:clamp(26px,3.2vw,42px)] font-bold leading-[1.08] tracking-[-.01em] text-ink">
+                <TitleText title={currentData.title} color="var(--gold)" />
+              </h2>
+              <p className="mt-3 mb-0 text-[16px] leading-[1.5] text-[#53645c]">{currentData.subtitle}</p>
+              <p className="mt-2 mb-0 text-[16px] font-semibold text-ink">{currentData.question}</p>
+              <div className="mt-5 flex flex-wrap gap-3 max1024:justify-center">
+                <button className={BTN_INK_MD} type="button" onClick={() => onExplore && onExplore()}>Explorar el territorio →</button>
+                <a className={GREETING_OUTLINE} href="#municipios" data-hero-municipios>Conocer municipios</a>
+              </div>
             </div>
           ) : (
             <p ref={messageRef} tabIndex={-1} data-hero-mensaje

@@ -27,7 +27,7 @@ export default function HiloLauncher({ pose, message, whisperShown, onHideWhispe
           <motion.button
             key="susurro"
             type="button"
-            className="absolute right-0 bottom-full mb-3 w-max max-w-[min(250px,calc(100vw-34px))] origin-bottom-right cursor-pointer rounded-[20px] border-[1.5px] border-gold bg-[#fffdf8] py-3 px-4 text-left font-display text-[14px] italic leading-[1.35] text-ink [box-shadow:0_14px_34px_rgba(23,58,49,.16)] max600:max-w-[min(250px,calc(100vw-16px))]"
+            className="absolute right-0 bottom-full mb-3 w-max max-w-[min(250px,calc(100vw-34px))] origin-bottom-right cursor-pointer rounded-[20px] border-[1.5px] border-gold bg-[#fffdf8] py-3 px-4 text-left font-display text-[14px] leading-[1.35] text-ink [box-shadow:0_14px_34px_rgba(23,58,49,.16)] max600:max-w-[min(250px,calc(100vw-16px))]"
             onClick={onHideWhisper}
             aria-label={`Hilo dice: ${message}. Tocar para ocultar`}
             data-hilo-susurro

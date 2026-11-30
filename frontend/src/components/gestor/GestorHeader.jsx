@@ -76,7 +76,7 @@ export default function GestorHeader({ profile, titleAs: Title = 'h1' }) {
           ) : <span className="rounded-full bg-[rgba(29,143,163,0.1)] py-1 px-3 text-[13px] font-bold text-[#146f80]">{profile.branch_label}</span>)}
           {profile.is_leader && <LeaderBadge branchLabel={profile.branch_label} />}
         </div>
-        {profile.tagline && <p className="font-display m-0 max-w-[760px] text-[length:clamp(19px,2.2vw,24px)] font-bold italic leading-[1.4] text-[#2d5a3d]">{profile.tagline}</p>}
+        {profile.tagline && <p className="font-display m-0 max-w-[760px] text-[length:clamp(19px,2.2vw,24px)] font-bold leading-[1.4] text-[#2d5a3d]">{profile.tagline}</p>}
         {facts.length > 0 && (
           <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-[14px] text-[#53645c]">
             {facts.map((fact) => <li key={fact.text} className="inline-flex items-center gap-1.5"><Icon name={fact.icon} className="size-4 text-muted" />{fact.text}</li>)}

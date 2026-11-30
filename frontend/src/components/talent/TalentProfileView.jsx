@@ -35,7 +35,7 @@ function Cover({ talent, className }) {
   }
   return (
     <div className={`flex items-center justify-center ${className}`} style={{ backgroundColor: categoryTint(talent.category) }} role="img" aria-label={`${talent.name}, sin foto de portada`}>
-      <span className="font-display text-[96px] font-bold italic" style={{ color: categoryColor(talent.category) }} aria-hidden="true">{initials(talent.name)}</span>
+      <span className="font-display text-[96px] font-bold" style={{ color: categoryColor(talent.category) }} aria-hidden="true">{initials(talent.name)}</span>
     </div>
   );
 }

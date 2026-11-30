@@ -3,6 +3,7 @@ import EmptyNote, { EMPTY_NOTE_ACTION } from '../components/EmptyNote.jsx';
 import Icon from '../components/Icon.jsx';
 import PublicationCard from '../components/PublicationCard.jsx';
 import { SkeletonPublications } from '../components/Skeleton.jsx';
+import ScreenBackdrop from '../components/ScreenBackdrop.jsx';
 import ScreenIntro from '../components/ScreenIntro.jsx';
 import TalentCard from '../components/talent/TalentCard.jsx';
 import { BTN_INK_MD, BTN_INK_OUTLINE_MD, NOTICE_TONES, SCREEN_SECTION } from '../components/uiStyles.js';
@@ -145,7 +146,8 @@ export default function SavedScreen({ user, authReady }) {
   }
 
   return (
-    <section className={SCREEN_SECTION}>
+    <section className={`${SCREEN_SECTION} relative isolate`}>
+      <ScreenBackdrop color="celeste" />
       <ScreenIntro eyebrow="Tu selección personal" title="Mis {guardados}" color="celeste" description="Las historias, eventos, oportunidades y el talento que guardaste para volver a ellos." />
       {body}
     </section>

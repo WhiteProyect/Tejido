@@ -163,7 +163,7 @@ export default function NosotrosScreen() {
       {/* Mismo borde izquierdo que el resto del contenido (contenedor estandar: 8vw; 6vw en movil). */}
       <section className="mx-[8vw] rounded-[40px] bg-cream py-[90px] px-[5vw] max800:mx-[6vw] max800:py-[64px] max800:px-[6vw]">
         <p className={EYEBROW}>Nuestro propósito</p>
-        <h2 className={`${H2} max-w-[820px]`}>Que lo que pasa aquí sea visible, se encuentre y <em className="font-display italic font-bold text-orange">se mueva</em>.</h2>
+        <h2 className={`${H2} max-w-[820px]`}>Que lo que pasa aquí sea visible, se encuentre y <em className="font-display font-bold text-orange">se mueva</em>.</h2>
         <ol className="mt-14 mb-0 grid list-none grid-cols-[repeat(3,1fr)] gap-10 p-0 max800:mt-10 max800:grid-cols-[1fr] max800:gap-8">
           {PURPOSE.map(([verb, text], index) => (
             <Reveal as="li" key={verb} className="border-t border-t-[rgba(23,63,54,0.18)] pt-5">

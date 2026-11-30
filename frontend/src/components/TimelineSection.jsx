@@ -149,7 +149,7 @@ export default function TimelineSection({ items = TIMELINE_ITEMS }) {
 
                   <div className="mt-5 text-center">
                     <time dateTime={item.date} className="block">
-                      <span className={`block font-display text-[40px] font-bold italic leading-none ${tone.text}`}>{year}</span>
+                      <span className={`block font-display text-[40px] font-bold leading-none ${tone.text}`}>{year}</span>
                       <span className="mt-2 block text-[11px] font-bold uppercase tracking-[.16em] text-[rgba(243,228,200,.6)]">
                         {day} {month} · {KIND_LABELS[item.kind] || item.kind}
                       </span>

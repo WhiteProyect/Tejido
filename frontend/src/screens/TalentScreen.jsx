@@ -6,7 +6,7 @@ import TalentCard from '../components/talent/TalentCard.jsx';
 import TalentSeal from '../components/talent/TalentSeal.jsx';
 import { SkeletonCards } from '../components/Skeleton.jsx';
 import ScreenIntro from '../components/ScreenIntro.jsx';
-import { BTN_INK_MD, BTN_INK_OUTLINE_MD, SCREEN_SECTION, TITLE_CARD } from '../components/uiStyles.js';
+import { BTN_INK_MD, BTN_INK_OUTLINE_MD, CONTENT_WRAP, SCREEN_SECTION, TITLE_CARD } from '../components/uiStyles.js';
 import { apiRequest } from '../utils/api.js';
 import { MUNICIPALITIES } from '../utils/constants.js';
 import { useCulturalBranches } from '../utils/culturalBranches.js';
@@ -23,8 +23,6 @@ import Reveal from '../components/Reveal.jsx';
 // tarjetas, el total y las facetas (cada una contada con los otros filtros).
 const PAGE = 24;
 const DEBOUNCE_MS = 400;
-// Mismo borde izquierdo que el resto de pantallas (contenedor estandar): sin centrar.
-const WRAP = 'w-full max-w-[1000px]';
 
 const CHIP = 'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border text-[13px] font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 const CHIP_PILL = `${CHIP} px-3.5`;
@@ -210,7 +208,7 @@ export default function TalentScreen({ user }) {
   return (
     <section className={`${SCREEN_SECTION} relative isolate overflow-clip`}>
       <ScreenBackdrop color="verde" />
-      <div className="relative z-[1]">
+      <div className={`relative z-[1] ${CONTENT_WRAP}`}>
         <ScreenIntro eyebrow="Portafolio vivo" title="EL TALENTO DEL BAJ0 CAUCA, LISTO PARA {CONTRATAR}" color="verde" className="mb-0"
           description="Perfiles verificados de música, danza, artes visuales y emprendimiento. Con acta, con agenda, con dónde." />
 
@@ -260,7 +258,7 @@ export default function TalentScreen({ user }) {
           )}
         </div>
 
-        <div className={`${WRAP} mt-8`}>
+        <div className="mt-8">
           <p className="mt-0 mb-4 min-h-[20px] text-[14px] font-semibold text-[#53645c]" aria-live="polite">{countText}</p>
           {results}
           <ArticulationBanner />

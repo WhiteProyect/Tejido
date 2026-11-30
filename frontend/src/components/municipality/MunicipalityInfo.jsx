@@ -77,7 +77,7 @@ export function MemoryCard({ municipality }) {
       </h2>
       {memory.text && <p className="mt-4 mb-0 text-[17px] leading-[1.7] text-[#44564f]">{memory.text}</p>}
       {memory.quote && (
-        <blockquote className="mt-6 mb-0 ml-0 border-l-4 pl-5 font-display text-[20px] italic leading-[1.5] text-ink" style={{ borderColor: municipality.accent }}>
+        <blockquote className="mt-6 mb-0 ml-0 border-l-4 pl-5 font-display text-[20px] leading-[1.5] text-ink" style={{ borderColor: municipality.accent }}>
           {memory.quote}
         </blockquote>
       )}

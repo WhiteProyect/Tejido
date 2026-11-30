@@ -122,7 +122,7 @@ export default function MobileMenu({ open, onClose, bandHeight = 88, active, mun
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-            <p className="m-0 border-b border-[#ddd5c7] pb-3 font-display text-[15px] italic text-muted">«¿Qué rincón quieres explorar hoy, vecino?»</p>
+            <p className="m-0 border-b border-[#ddd5c7] pb-3 font-display text-[15px] text-muted">«¿Qué rincón quieres explorar hoy, vecino?»</p>
 
             <nav aria-label="Principal" className="mt-3 block">
               <motion.ul className="m-0 grid list-none gap-1 p-0" variants={list} initial="hidden" animate="show">
@@ -133,7 +133,7 @@ export default function MobileMenu({ open, onClose, bandHeight = 88, active, mun
                       <a href={`#${key}`} className={`${ROW} ${current ? 'bg-[#efe9dc] hover:bg-[#efe9dc]' : ''}`} aria-current={current ? 'page' : undefined} onClick={close}>
                         <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${current ? 'bg-[#d4a843]' : 'bg-[#cdd5d3]'}`} />
                         <span className="text-[16px] font-bold text-ink transition-colors duration-150 group-hover:text-orange">{label}</span>
-                        <span className={`ml-auto text-[13px] ${current ? 'font-display italic text-[#53645c]' : 'text-muted'}`}>
+                        <span className={`ml-auto text-[13px] ${current ? 'font-display text-[#53645c]' : 'text-muted'}`}>
                           {NAV_DESCRIPTIONS[key]}{current ? '' : ' →'}
                         </span>
                       </a>

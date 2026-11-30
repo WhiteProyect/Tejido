@@ -5,6 +5,7 @@ import Icon from '../components/Icon.jsx';
 import PublicationCard from '../components/PublicationCard.jsx';
 import ParticipateBlock from '../components/branch/ParticipateBlock.jsx';
 import { SkeletonCards, SkeletonChips, SkeletonPublications } from '../components/Skeleton.jsx';
+import ScreenBackdrop from '../components/ScreenBackdrop.jsx';
 import ScreenIntro from '../components/ScreenIntro.jsx';
 import { SCREEN_SECTION, STATUS_ERROR, TITLE_SECTION } from '../components/uiStyles.js';
 import { branchLabel, branchSlug, useCulturalBranches } from '../utils/culturalBranches.js';
@@ -125,7 +126,8 @@ export default function CategoryScreen({ categoryKey, publications = [], loading
   }, [items]);
 
   return (
-    <section className={SCREEN_SECTION}>
+    <section className={`${SCREEN_SECTION} relative isolate`}>
+      <ScreenBackdrop color="verde" />
       <a className="mb-8 inline-flex items-center gap-2 text-[14px] font-semibold text-ink no-underline hover:underline" href="#explorar">
         <Icon name="arrow-left" className="size-4" /> Todas las categorías
       </a>

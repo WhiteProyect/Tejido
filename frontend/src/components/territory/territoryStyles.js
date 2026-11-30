@@ -11,7 +11,7 @@ export const TS = {
   // Encabezado de los dialogos (la entrada de pantalla es components/ScreenIntro.jsx).
   // Ocre de texto (TERRITORY.ochreText): el #b8502b no llega a 4,5:1 sobre la caja crema.
   kicker: 'm-0 text-[13px] font-extrabold uppercase tracking-[.16em] text-[#a44727]',
-  heroItalic: 'font-display font-bold italic',
+  heroAccent: 'font-display font-bold',
 
   // Filtros
   filters: 'mt-6 rounded-[18px] border border-[#ddd5c7] bg-white p-4',

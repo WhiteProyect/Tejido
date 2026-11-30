@@ -47,7 +47,7 @@ export default function HomeMapSection({ publications = [] }) {
       <div className="mb-12 text-center max480:mb-8">
         <span className="mb-4 inline-block rounded-full bg-[#e8e2d4] py-1.5 px-4 text-[12px] font-bold tracking-[0.06em] text-ink">Geografía</span>
         <h2 id="geografia-titulo" className={`${SECTION_TITLE} text-ink`}>
-          Nuestros <em className="font-display italic text-[#d85b36]">seis</em> municipios
+          Nuestros <em className="font-display text-[#d85b36]">seis</em> municipios
         </h2>
         <p className="mt-3 mx-0 mb-0 text-[15px] font-medium text-muted">Un recorrido por el Bajo Cauca Antioqueño</p>
       </div>

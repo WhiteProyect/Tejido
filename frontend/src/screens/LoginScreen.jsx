@@ -217,7 +217,7 @@ export default function LoginScreen({ onSuccess }) {
         <Logo href={null} />
         <p className={`${EYEBROW} mt-[34px]`}>Bienvenido a TEJIDO</p>
         <h1 className="m-0 text-[length:clamp(44px,6vw,72px)] font-bold leading-[.98] tracking-[-.01em]">
-          Tu territorio<br /><em className="font-display italic font-bold text-purple">te espera.</em>
+          Tu territorio<br /><em className="font-display font-bold text-purple">te espera.</em>
         </h1>
         <AutoHeight className="w-full">
           <div className="grid">

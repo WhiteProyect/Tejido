@@ -18,7 +18,7 @@ const PLATFORM_LINK = 'rounded-[999px] px-3.5 py-1.5 text-[12px] transition-all 
 const PLATFORM_SPOTIFY = 'bg-ax-green font-bold text-white! hover:scale-105 hover:bg-[#1ed760]';
 const PLATFORM_YOUTUBE = 'bg-ax-red font-bold text-white! hover:scale-105 hover:bg-[#ff3333]';
 const PLATFORM_APPLE = 'bg-ax-apple font-bold text-white! hover:scale-105 hover:bg-[#ff4e55]';
-const PLATFORM_DISABLED = 'font-normal text-ax-muted italic';
+const PLATFORM_DISABLED = 'font-normal text-ax-muted';
 
 // ── Galeria ──────────────────────────────────────────────────────────────────
 // button lleva "font: inherit" global -> "!" en tamaño y peso (el line-height heredado se respeta).
@@ -42,7 +42,7 @@ function ArtistDiscography({ tracks }) {
     return (
       <section className={`ax-discography ${AX_SECTION}`}>
         <h2 className={AX_SECTION_TITLE}>Discografia</h2>
-        <p className="text-[16px] text-ax-muted italic">Proximamente habra musica aqui</p>
+        <p className="text-[16px] text-ax-muted">Proximamente habra musica aqui</p>
       </section>
     );
   }

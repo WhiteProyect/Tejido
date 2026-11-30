@@ -35,7 +35,7 @@ function Vertical({ milestones }) {
             {!last && <span className="absolute left-[12px] top-[24px] bottom-0 w-1 rounded-full bg-forest" aria-hidden="true" />}
             <span className="relative mt-0.5 size-[22px] rounded-full border-2 border-[rgba(12,36,30,.35)]" style={{ backgroundColor: color }} aria-hidden="true" />
             <div>
-              <p className="m-0 font-display text-[20px] font-bold italic leading-none text-ink">{item.year}</p>
+              <p className="m-0 font-display text-[20px] font-bold leading-none text-ink">{item.year}</p>
               <p className="mt-1.5 mb-0 text-[16px] font-bold leading-[1.3] text-ink">{item.title}</p>
               {item.description && <p className="mt-1 mb-0 text-[14px] leading-[1.55] text-[#53645c]">{item.description}</p>}
             </div>
@@ -114,7 +114,7 @@ export default function Trajectory({ milestones, description, mobile }) {
                   aria-controls="trayectoria-detalle" onClick={() => setSelected(index)} onFocus={() => setSelected(index)}
                   onKeyDown={(event) => handleKey(event, index)}
                   className={`w-full cursor-pointer rounded-[10px] border-0 py-1.5 px-1.5 text-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${index === selected ? 'bg-cream' : 'bg-transparent hover:bg-[#f3ead9]'}`}>
-                  <span className="block font-display text-[19px] font-bold italic leading-none text-ink">{item.year}</span>
+                  <span className="block font-display text-[19px] font-bold leading-none text-ink">{item.year}</span>
                   <span className="mt-1 block text-[13px] font-bold leading-[1.3] text-ink">{item.title}</span>
                 </button>
               </li>
@@ -123,7 +123,7 @@ export default function Trajectory({ milestones, description, mobile }) {
         </div>
       </div>
       <div id="trayectoria-detalle" aria-live="polite" className="mt-3 rounded-[12px] border border-[#e3d6bf] bg-[#fffaf0] py-3.5 px-5">
-        <p className="m-0 text-[15px] font-bold text-ink"><span className="font-display italic">{current.year}</span> · {current.title}</p>
+        <p className="m-0 text-[15px] font-bold text-ink"><span className="font-display">{current.year}</span> · {current.title}</p>
         {current.description && <p className="mt-1 mb-0 text-[15px] leading-[1.6] text-[#53645c]">{current.description}</p>}
       </div>
     </div>

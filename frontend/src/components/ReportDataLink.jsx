@@ -103,7 +103,7 @@ export default function ReportDataLink({ publication, user }) {
       </button>
       {open === 'auth' && (
         <AuthDialog returnTo={`publicacion/${publication.id}`} onClose={close}
-          title={<>Inicia sesión para <span className={TS.heroItalic}>reportar</span></>}
+          title={<>Inicia sesión para <span className={TS.heroAccent}>reportar</span></>}
           text="Con tu cuenta en TEJIDO puedes avisarnos de un dato incorrecto para que el equipo lo corrija." />
       )}
       {open === 'report' && (

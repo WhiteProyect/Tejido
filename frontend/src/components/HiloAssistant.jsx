@@ -752,7 +752,7 @@ export default function HiloAssistant({ publications = [], screen = '' }) {
         <StarterChips items={starters} onPick={runStarter} />
       </div>
       {reactionNote && (
-        <p className="mt-3 mb-0 rounded-[14px] border border-[rgba(29,143,163,.25)] bg-[rgba(29,143,163,.08)] py-2 px-3 font-display text-[13px] italic leading-[1.3] text-ink motion-safe:animate-[hilo-whisper_.35s_ease-out]" aria-live="polite">
+        <p className="mt-3 mb-0 rounded-[14px] border border-[rgba(29,143,163,.25)] bg-[rgba(29,143,163,.08)] py-2 px-3 font-display text-[13px] leading-[1.3] text-ink motion-safe:animate-[hilo-whisper_.35s_ease-out]" aria-live="polite">
           {reactionNote}
         </p>
       )}
@@ -768,7 +768,7 @@ export default function HiloAssistant({ publications = [], screen = '' }) {
           </button>
         ))}
       </div>
-      <p className="mt-5 mb-0 text-center font-display text-[12px] italic leading-[1.35] text-muted">
+      <p className="mt-5 mb-0 text-center font-display text-[12px] leading-[1.35] text-muted">
         Cada conversación teje un hilo nuevo en el Bajo Cauca.
       </p>
     </>
@@ -867,11 +867,11 @@ export default function HiloAssistant({ publications = [], screen = '' }) {
                       <div className={compact ? 'mx-auto w-full max-w-[230px]' : ''}>
                         <HiloRing nodes={COMPASS} onGo={(node) => goTo(node.hash, POSE_BY_NODE[node.key])} />
                       </div>
-                      <p className="relative m-0 mx-auto max-w-[340px] rounded-[18px] border-[1.5px] border-gold bg-[#fffdf8] py-2.5 px-4 text-center font-display text-[14px] italic leading-[1.35] text-ink" data-hilo-saludo>
+                      <p className="relative m-0 mx-auto max-w-[340px] rounded-[18px] border-[1.5px] border-gold bg-[#fffdf8] py-2.5 px-4 text-center font-display text-[14px] leading-[1.35] text-ink" data-hilo-saludo>
                         {welcome}
                       </p>
                       {reactionNote && (
-                        <p className="m-0 rounded-[14px] border border-[rgba(29,143,163,.25)] bg-[rgba(29,143,163,.08)] py-2 px-3 font-display text-[13px] italic leading-[1.3] text-ink" aria-live="polite">{reactionNote}</p>
+                        <p className="m-0 rounded-[14px] border border-[rgba(29,143,163,.25)] bg-[rgba(29,143,163,.08)] py-2 px-3 font-display text-[13px] leading-[1.3] text-ink" aria-live="polite">{reactionNote}</p>
                       )}
                       {/* Fila de chips que se desplaza en horizontal, sin barra visible */}
                       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Hilo te sugiere" data-fila-chips>

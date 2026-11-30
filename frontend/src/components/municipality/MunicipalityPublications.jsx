@@ -39,7 +39,7 @@ function PublicationTile({ publication }) {
           {publication.title}
         </a>
       </h3>
-      {publication.summary && <p className="m-0 font-display text-[17px] italic leading-[1.5] text-[#44564f]">«{publication.summary}»</p>}
+      {publication.summary && <p className="m-0 font-display text-[17px] leading-[1.5] text-[#44564f]">«{publication.summary}»</p>}
       {publication.location && <p className="mt-auto mb-0 pt-2 text-[13px] font-semibold text-[#53645c]">{publication.location}</p>}
     </article>
   );

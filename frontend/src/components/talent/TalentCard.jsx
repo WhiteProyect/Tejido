@@ -25,7 +25,7 @@ export default function TalentCard({ talent, user, returnTo, onFavoriteChange, h
               className={`size-full object-cover transition-[scale] duration-500 ${EASE} motion-safe:group-hover:scale-[1.03]`} />
           ) : (
             <div className="flex size-full items-center justify-center" aria-hidden="true">
-              <span className="font-display text-[52px] font-bold italic" style={{ color: categoryColor(talent.category) }}>{initials(talent.name)}</span>
+              <span className="font-display text-[52px] font-bold" style={{ color: categoryColor(talent.category) }}>{initials(talent.name)}</span>
             </div>
           )}
         </div>

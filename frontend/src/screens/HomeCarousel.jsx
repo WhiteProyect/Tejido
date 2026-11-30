@@ -245,10 +245,10 @@ function ContentSlide({ slide, first, theme }) {
           {slide.badge && <span className={BADGE}>{slide.badge}</span>}
           <h2 className={`normal-case ${TITLE} ${slide.tagline ? 'mb-2' : ''}`}>
             {lead}{lead && accent ? ' ' : ''}
-            {accent && <em className={`font-display italic font-bold ${t.accent}`}>{accent}</em>}
+            {accent && <em className={`font-display font-bold ${t.accent}`}>{accent}</em>}
           </h2>
           {slide.tagline && (
-            <p className={`mt-0 mx-0 mb-6 font-display text-[length:clamp(22px,2.2vw,30px)] font-bold italic leading-[1.25] [overflow-wrap:anywhere] max600:mb-5 ${t.tagline}`} data-eslogan>
+            <p className={`mt-0 mx-0 mb-6 font-display text-[length:clamp(22px,2.2vw,30px)] font-bold leading-[1.25] [overflow-wrap:anywhere] max600:mb-5 ${t.tagline}`} data-eslogan>
               {slide.tagline}
             </p>
           )}

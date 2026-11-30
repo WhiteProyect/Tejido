@@ -8,7 +8,7 @@ import MunicipalityPeople from '../components/municipality/MunicipalityPeople.js
 import MunicipalityPublications from '../components/municipality/MunicipalityPublications.jsx';
 import OtherMunicipalities from '../components/municipality/OtherMunicipalities.jsx';
 import { SkeletonCards } from '../components/Skeleton.jsx';
-import { BTN_INK_MD } from '../components/uiStyles.js';
+import { BTN_INK_MD, CONTENT_WRAP } from '../components/uiStyles.js';
 import { apiRequest } from '../utils/api.js';
 import { getMunicipality } from '../utils/municipalities.js';
 import { pendingMorph } from '../utils/municipalityTransition.js';
@@ -57,7 +57,8 @@ export default function MunicipalityScreen({ slug, user }) {
   const ready = state.status === 'ready' && state.slug === slug;
 
   return (
-    <div className="mx-auto grid max-w-[1200px] gap-10 px-[5vw] pt-8 pb-24 max600:gap-8 max600:px-4">
+    <div className="px-[8vw] pt-8 pb-24 max800:px-[6vw]">
+    <div className={`${CONTENT_WRAP} grid gap-10 max600:gap-8`}>
       <MunicipalityCover key={`portada-${slug}`} municipality={municipality} headingRef={headingRef} morphFrom={viaMorph ? morph.rect : null} morphRadius={viaMorph ? morph.radius : null} />
       <QuickFacts key={`datos-${slug}`} municipality={municipality} viaMorph={viaMorph} />
 
@@ -91,6 +92,7 @@ export default function MunicipalityScreen({ slug, user }) {
 
       <OtherMunicipalities current={municipality.slug} />
       </motion.div>
+    </div>
     </div>
   );
 }

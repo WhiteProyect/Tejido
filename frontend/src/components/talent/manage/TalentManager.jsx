@@ -27,7 +27,7 @@ function Cover({ talent }) {
     return <img src={cdnImage(talent.cover_url, { width: 160, fit: 'fill' })} alt="" className="size-16 shrink-0 rounded-[12px] object-cover" />;
   }
   return (
-    <span className="flex size-16 shrink-0 items-center justify-center rounded-[12px] font-display text-[24px] font-bold italic" aria-hidden="true"
+    <span className="flex size-16 shrink-0 items-center justify-center rounded-[12px] font-display text-[24px] font-bold" aria-hidden="true"
       style={{ backgroundColor: categoryTint(talent.category), color: categoryColor(talent.category) }}>
       {initials(talent.name)}
     </span>

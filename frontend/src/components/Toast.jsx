@@ -39,7 +39,7 @@ export default function Toast({ toast, onDismiss, duration }) {
             </span>
             {toast.eyebrow && <p className="mt-3 mb-1 text-[11px] font-extrabold uppercase tracking-[.18em] text-[#b8860b]">{toast.eyebrow}</p>}
             <p className={`${toast.eyebrow ? 'mt-0' : 'mt-3'} mb-0 font-sans text-[17px] font-bold leading-[1.25] tracking-[-.01em] text-ink`}>{toast.title}</p>
-            {toast.text && <p className="mt-1 mb-0 font-display text-[15px] italic leading-[1.4] text-muted">{toast.text}</p>}
+            {toast.text && <p className="mt-1 mb-0 font-display text-[15px] leading-[1.4] text-muted">{toast.text}</p>}
             <button
               className="absolute top-1 right-1 grid size-12 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-muted transition-colors duration-200 hover:bg-cream hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ink"
               type="button"

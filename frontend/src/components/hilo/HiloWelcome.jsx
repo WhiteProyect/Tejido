@@ -21,7 +21,7 @@ export default function HiloWelcome({ greeting, onEnterRing, compact = false }) 
         <path d="M270 212 Q 300 194 326 214 T 380 206" fill="none" stroke="#1d8fa3" strokeOpacity=".3" strokeWidth="2" strokeLinecap="round" />
       </svg>
 
-      <motion.p className="relative z-[1] m-0 max-w-[300px] rounded-[18px] border-[1.5px] border-gold bg-[#fffdf8] py-2.5 px-4 text-center font-display text-[14px] italic leading-[1.35] text-ink [box-shadow:0_12px_26px_rgba(23,58,49,.12)]"
+      <motion.p className="relative z-[1] m-0 max-w-[300px] rounded-[18px] border-[1.5px] border-gold bg-[#fffdf8] py-2.5 px-4 text-center font-display text-[14px] leading-[1.35] text-ink [box-shadow:0_12px_26px_rgba(23,58,49,.12)]"
         data-hilo-saludo {...rise(0.05)}>
         {greeting}
         <span aria-hidden="true" className="absolute -bottom-[8px] left-1/2 size-3.5 -translate-x-1/2 rotate-45 border-r-[1.5px] border-b-[1.5px] border-gold bg-[#fffdf8]" />

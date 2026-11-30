@@ -35,7 +35,7 @@ function Detail({ id }) {
   ].filter(Boolean);
   return (
     <div className="mt-4 grid gap-4 rounded-[16px] border border-line bg-white p-5 max600:p-4">
-      <p className="font-display m-0 text-[18px] font-bold italic leading-[1.4] text-[#2d5a3d]">{pub.summary}</p>
+      <p className="font-display m-0 text-[18px] font-bold leading-[1.4] text-[#2d5a3d]">{pub.summary}</p>
       <div className="whitespace-pre-line text-[15px] leading-[1.7] text-[#3f514a] [overflow-wrap:anywhere]">{pub.content}</div>
       {photos.length > 0 && (
         <ul className="m-0 grid list-none grid-cols-4 gap-2 p-0 max600:grid-cols-2" aria-label="Imágenes">

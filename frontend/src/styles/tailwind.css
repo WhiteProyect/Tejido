@@ -175,16 +175,15 @@
 }
 
 /*
- * Acentos tipograficos (2026-11-09): lo que antes era cursiva (Playfair Display) va sin inclinacion y, desde
- * el sistema de diseño (2026-11), con el texto comun (antes Arial). Va sin @layer para ganar a las utilidades
- * `.italic` y `.font-display`; `em`/`i` cubren los enfasis sin clase.
+ * Sin cursiva en ningun texto del sitio (2026-11-21): lo que antes era cursiva (Playfair Display) va recto y con el
+ * texto comun. Va sin @layer para ganar a la utilidad `.font-display`; `em`/`i` cubren los enfasis sin clase (el
+ * navegador los inclina por defecto).
  */
 .font-display,
 .font-display em,
 .font-display i,
 em,
-i,
-.italic {
+i {
   font-family: var(--font-body);
   font-style: normal;
 }
@@ -196,7 +195,7 @@ i,
  * la misma fuente: solo cambian de color.
  */
 h1, h2, h3,
-:is(h1, h2, h3) :is(em, i, .italic, .font-display, .font-sans, .font-body, .font-subtitle) {
+:is(h1, h2, h3) :is(em, i, .font-display, .font-sans, .font-body, .font-subtitle) {
   font-family: var(--font-title);
   font-style: normal;
 }

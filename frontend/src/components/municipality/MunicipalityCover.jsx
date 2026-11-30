@@ -116,7 +116,7 @@ export default function MunicipalityCover({ municipality, headingRef, morphFrom 
       >
         {municipality.name}
       </motion.h1>
-      <motion.p className="mt-5 mb-0 max-w-[640px] font-display text-[length:clamp(20px,2.4vw,30px)] italic leading-[1.35] text-paper" {...rise(delays.phrase)}>
+      <motion.p className="mt-5 mb-0 max-w-[640px] font-display text-[length:clamp(20px,2.4vw,30px)] leading-[1.35] text-paper" {...rise(delays.phrase)}>
         {municipality.phrase}
       </motion.p>
     </section>
