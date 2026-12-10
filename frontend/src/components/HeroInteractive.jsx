@@ -51,10 +51,12 @@ const SCENE_GRID = {
   historias: 'mx-auto mt-9 grid w-full max-w-[660px] grid-cols-3 gap-4 max-[767px]:mt-7 max-[767px]:grid-cols-2 max-[767px]:gap-3',
   artistas: 'mx-auto mt-9 grid w-full max-w-[460px] grid-cols-2 gap-4 max-[767px]:mt-7 max-[767px]:gap-3',
 };
-// Fondo ilustrado del hero (ver el JSX): cubre la seccion anclado abajo y corrido al 30% (cuando
-// object-cover recorta los lados, el corte cae sobre las hojas de la derecha y el sol entra), con un
-// fundido corto al pie. En movil, a ancho completo arriba.
-const HERO_ART = 'absolute inset-0 h-full w-full object-cover object-[30%_100%] opacity-[.34] mix-blend-multiply [mask-image:linear-gradient(to_bottom,#000_90%,transparent_100%)] max768:inset-auto max768:top-0 max768:left-0 max768:h-auto max768:object-top';
+// Fondo ilustrado del hero (ver el JSX): cubre la seccion anclado abajo y a la izquierda (0%), con un fundido
+// corto al pie. El sol tejido esta en el borde izquierdo de la imagen (x 2,5-21 %): cuando object-cover recorta
+// los lados, anclado a la izquierda el corte cae sobre las hojas de la derecha y el sol queda entero en todo
+// ancho, con la raiz al pie (con el 30% de antes se cortaba entre 769 y 1440 px y mas). En movil (<= 768 px),
+// a ancho completo arriba.
+const HERO_ART = 'absolute inset-0 h-full w-full object-cover object-[0%_100%] opacity-[.34] mix-blend-multiply [mask-image:linear-gradient(to_bottom,#000_90%,transparent_100%)] max768:inset-auto max768:top-0 max768:left-0 max768:h-auto max768:object-top';
 // Halo crema para el texto que cae sobre el arte del arbol.
 const HALO = '[text-shadow:0_0_14px_rgba(255,249,236,1),0_0_6px_rgba(255,249,236,1),0_0_3px_rgba(255,249,236,1)]';
 // Pildora de estadisticas del saludo: fondo solido para que los numeros se lean sobre el arte.

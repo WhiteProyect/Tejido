@@ -1,58 +1,91 @@
 import Icon from '../Icon.jsx';
+import { GEO_HEIGHT, GEO_WIDTH, MUNICIPAL_DIVISIONS, MUNICIPALITY_KNOTS, MUNICIPALITY_SHAPES, REGION_OUTLINE, RIVERS } from '../../utils/geoMap.js';
 import { MUNICIPALITY_NAMES } from '../../utils/talent.js';
 
-// "Dónde se ha presentado": mapa esquematico compacto y la lista de lugares. El SVG del mapa vivo
-// (screens/HomeMapSection.jsx) usa degradados, filtros y animaciones, asi que no se reutiliza:
-// aqui se dibujan su misma silueta de la region, su mismo rio y los 6 municipios en sus MISMAS
-// posiciones (los centros de .geo-muni), en colores solidos. El municipio de origen (donde
-// reside) va resaltado en naranja; los municipios con presentaciones, en rio.
-const POSITIONS = {
-  caucasia: [365, 225],
-  caceres: [195, 210],
-  taraza: [235, 128],
-  nechi: [335, 135],
-  elbagre: [490, 148],
-  zaragoza: [215, 350],
-};
-const REGION = 'M140,55 Q180,30 340,35 Q500,30 620,55 Q680,75 685,140 Q690,220 670,300 Q650,380 600,430 Q530,480 400,490 Q270,495 180,450 Q110,410 85,340 Q60,270 70,190 Q80,100 140,55 Z';
-const RIVER = 'M90,120 Q160,160 230,195 Q340,230 460,260 Q540,285 620,320';
-const TRIBUTARY = 'M210,70 Q230,120 250,175 Q270,240 290,290';
+// "Dónde se ha presentado": mapa del Bajo Cauca con la geometria real (utils/geoMap.js, la misma del mapa del
+// inicio y del mini mapa de cada municipio) en una tarjeta clara, y la lista de lugares al lado (debajo en
+// <= 900 px). Colores planos, sin degradados ni filtros. Tres estados por municipio:
+//  - donde reside: relleno ocre claro y pin dorado con borde de tinta (el pulso, solo con movimiento permitido);
+//  - donde se ha presentado: relleno rio claro y punto lleno de tinta;
+//  - el resto: neutro.
+// Contraste: nombres en tinta (#173f36) sobre los tres rellenos, >= 7.8:1; los del resto en #53645c, 5:1; puntos
+// y borde del pin >= 3:1 (el gris del resto, 3.8:1). Un
+// halo de papel (trazo debajo del texto) los separa de rios y limites. El texto usa la tipografia de la pagina.
+const FILL = { origin: '#f2cdb6', played: '#c6e3e8', other: '#efe6d4' };
+const PIN_GOLD = '#d4a843';
+const PIN_HEIGHT = 30;
+
+function pinPath(x, tip) {
+  const y = tip - PIN_HEIGHT;
+  return `M ${x} ${tip} C ${x - 9} ${tip - 13} ${x - 18} ${y + 9} ${x - 18} ${y} A 18 18 0 1 1 ${x + 18} ${y} C ${x + 18} ${y + 9} ${x + 9} ${tip - 13} ${x} ${tip} Z`;
+}
+
+function Label({ slug, x, y, side, strong }) {
+  const right = side === 'right';
+  return (
+    <text x={right ? x + 22 : x} y={right ? y + 10 : y + 52} textAnchor={right ? 'start' : 'middle'}
+      className="text-[34px] max480:text-[42px]" fontWeight={strong ? 800 : 600} fill={strong ? '#173f36' : '#53645c'}
+      stroke="#fffaf2" strokeWidth="8" strokeLinejoin="round" paintOrder="stroke">
+      {MUNICIPALITY_NAMES[slug]}
+    </text>
+  );
+}
 
 export default function VenuesMap({ origin, venues, name }) {
   const played = new Set(venues.map((venue) => venue.municipality).filter(Boolean));
   const playedNames = [...played].map((key) => MUNICIPALITY_NAMES[key]).filter(Boolean);
   const description = `Mapa del Bajo Cauca: ${name} reside en ${MUNICIPALITY_NAMES[origin] || 'el Bajo Cauca'}`
     + (playedNames.length ? `; se ha presentado en ${playedNames.join(', ')}.` : '.');
+  const state = (slug) => (slug === origin ? 'origin' : played.has(slug) ? 'played' : 'other');
+  const pin = MUNICIPALITY_KNOTS[origin];
 
   return (
     <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-start gap-8 max900:grid-cols-[minmax(0,1fr)]">
-      <div className="rounded-[14px] border border-[#e3d6bf] bg-[#f3e7cf] p-4">
-        <p className="m-0 text-center font-sans text-[20px] font-extrabold tracking-[-.01em] text-ink" aria-hidden="true">Bajo Cauca</p>
-        <svg viewBox="55 25 640 480" className="block h-auto w-full" role="img" aria-label={description}>
-          <path d={REGION} fill="#f8eedb" stroke="#3f514a" strokeOpacity=".45" strokeWidth="1.6" strokeDasharray="6 5" />
-          <path d={RIVER} fill="none" stroke="#1b6f78" strokeWidth="15" strokeLinecap="round" />
-          <path d={RIVER} fill="none" stroke="#3fa6a8" strokeWidth="10" strokeLinecap="round" />
-          <path d={TRIBUTARY} fill="none" stroke="#1b6f78" strokeWidth="10" strokeLinecap="round" />
-          <path d={TRIBUTARY} fill="none" stroke="#3fa6a8" strokeWidth="6" strokeLinecap="round" />
-          {Object.entries(POSITIONS).map(([key, [x, y]]) => {
-            const isOrigin = key === origin;
-            const isPlayed = played.has(key);
+      <div className="rounded-[14px] border border-[#e3d6bf] bg-[#fffaf2] p-4 max480:p-3">
+        <p className="m-0 text-center text-[18px] font-extrabold tracking-[-.01em] text-ink" aria-hidden="true">Bajo Cauca</p>
+        <svg viewBox={`0 0 ${GEO_WIDTH} ${GEO_HEIGHT}`} className="mt-1 block h-auto w-full" role="img" aria-label={description} data-mapa-talento>
+          {Object.entries(MUNICIPALITY_SHAPES).map(([slug, d]) => (
+            <path key={slug} d={d} fill={FILL[state(slug)]} data-estado={state(slug)} data-municipio={slug} />
+          ))}
+          <path d={MUNICIPAL_DIVISIONS} fill="none" stroke="#fffaf2" strokeWidth="4" strokeLinejoin="round" />
+          <path d={REGION_OUTLINE} fill="none" stroke="#173f36" strokeOpacity=".45" strokeWidth="3" strokeLinejoin="round" />
+          {Object.entries(RIVERS).map(([key, d]) => (
+            <path key={key} d={d} fill="none" stroke="#1d8fa3" strokeOpacity=".7" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+          ))}
+          {Object.entries(MUNICIPALITY_KNOTS).map(([slug, knot]) => {
+            const kind = state(slug);
             return (
-              <g key={key}>
-                {isOrigin && <circle cx={x} cy={y} r="22" fill="var(--orange)" fillOpacity=".18" />}
-                <circle cx={x} cy={y} r={isOrigin ? 12 : isPlayed ? 9 : 6}
-                  fill={isOrigin ? 'var(--orange)' : isPlayed ? 'var(--ink)' : '#b5a98f'} stroke="#fffaf2" strokeWidth="3" />
-                <text x={x} y={y + (isOrigin ? 40 : 32)} textAnchor="middle" fontFamily="'Cabinet Grotesk', system-ui, sans-serif"
-                  fontSize={isOrigin ? 21 : 17} fontWeight={isOrigin || isPlayed ? 800 : 600} fill={isOrigin || isPlayed ? 'var(--ink)' : '#6c756f'}>
-                  {MUNICIPALITY_NAMES[key]}
-                </text>
+              <g key={slug}>
+                {kind === 'played' && <circle cx={knot.x} cy={knot.y} r="11" fill="#173f36" stroke="#fffaf2" strokeWidth="4" />}
+                {kind === 'other' && <circle cx={knot.x} cy={knot.y} r="6" fill="#7d725d" />}
+                <Label slug={slug} x={knot.x} y={knot.y} side={knot.label} strong={kind !== 'other'} />
               </g>
             );
           })}
+          {pin && (
+            <g data-pin-origen>
+              <circle cx={pin.x} cy={pin.y} r="20" fill={PIN_GOLD}
+                className="[transform-box:fill-box] [transform-origin:center] motion-safe:animate-[muniPinPulse_2.4s_ease-out_infinite] motion-reduce:hidden" />
+              <path d={pinPath(pin.x, pin.y)} fill={PIN_GOLD} stroke="#173f36" strokeWidth="4" />
+              <circle cx={pin.x} cy={pin.y - PIN_HEIGHT} r="7" fill="#173f36" />
+            </g>
+          )}
         </svg>
         <ul className="m-0 mt-2 flex list-none flex-wrap gap-x-5 gap-y-1 px-2 pb-1 text-[13px] font-semibold text-[#3f514a]">
-          <li className="inline-flex items-center gap-2"><span className="size-3 rounded-full bg-orange" aria-hidden="true" />Reside aquí</li>
-          {played.size > 0 && <li className="inline-flex items-center gap-2"><span className="size-3 rounded-full bg-ink" aria-hidden="true" />Se ha presentado</li>}
+          <li className="inline-flex items-center gap-2">
+            <span className="relative size-4 rounded-[4px] border border-[#173f36]/30" style={{ backgroundColor: FILL.origin }} aria-hidden="true">
+              <span className="absolute top-1/2 left-1/2 size-2 -translate-1/2 rounded-full border border-[#173f36]" style={{ backgroundColor: PIN_GOLD }} />
+            </span>
+            Reside aquí
+          </li>
+          {played.size > 0 && (
+            <li className="inline-flex items-center gap-2">
+              <span className="relative size-4 rounded-[4px] border border-[#173f36]/30" style={{ backgroundColor: FILL.played }} aria-hidden="true">
+                <span className="absolute top-1/2 left-1/2 size-2 -translate-1/2 rounded-full bg-ink" />
+              </span>
+              Se ha presentado
+            </li>
+          )}
         </ul>
       </div>
 

@@ -6,6 +6,7 @@ import SiteHeader from './components/SiteHeader.jsx';
 import { VerifyEmailBanner } from './components/VerifyEmailNotice.jsx';
 import { branchBySlug, useCulturalBranches } from './utils/culturalBranches.js';
 import { clearMapReturn } from './utils/mapReturn.js';
+import { clearHistoryReturn } from './utils/historyReturn.js';
 import { navIndex } from './utils/navSections.js';
 import { useToast } from './context/ToastContext.jsx';
 import AcceptInviteScreen from './screens/AcceptInviteScreen.jsx';
@@ -28,6 +29,7 @@ import MoneystackScreen from './screens/MoneystackScreen.jsx';
 import LegalScreen from './screens/LegalScreen.jsx';
 import LoginScreen from './screens/LoginScreen.jsx';
 import NosotrosScreen from './screens/NosotrosScreen.jsx';
+import HistoryScreen from './screens/HistoryScreen.jsx';
 import NotFoundScreen from './screens/NotFoundScreen.jsx';
 import OpportunitiesScreen from './screens/OpportunitiesScreen.jsx';
 import ProfileScreen from './screens/ProfileScreen.jsx';
@@ -70,6 +72,12 @@ function getRoute() {
   // lo manda la pantalla a #municipios). El hub es #municipios (cae en el caso general).
   if (hash.startsWith('municipio/')) {
     return { screen: 'municipio', slug: hash.slice('municipio/'.length) };
+  }
+
+  // Historia del Bajo Cauca con capitulo: #historia/<capitulo> (#historia sola cae en el caso general). No es
+  // una pestaña del header (navSections.js no la conoce: ninguna queda marcada).
+  if (hash.startsWith('historia/')) {
+    return { screen: 'historia', slug: hash.slice('historia/'.length) };
   }
 
   // Categoria cultural: #categoria/<slug> (ramas activas, utils/culturalBranches.js).
@@ -211,6 +219,8 @@ export default function App() {
       routeRef.current = next;
       // La vuelta al mapa del inicio solo vale desde un municipio (ver utils/mapReturn.js).
       if (next.screen !== 'inicio' && next.screen !== 'municipio') clearMapReturn();
+      // Y la vuelta a la seccion del telar, solo desde #historia (ver utils/historyReturn.js).
+      if (next.screen !== 'inicio' && next.screen !== 'historia') clearHistoryReturn();
       const from = navIndex(prev.screen);
       const to = navIndex(next.screen);
       setSlide(from !== null && to !== null && from !== to ? Math.sign(to - from) : 0);
@@ -375,6 +385,9 @@ export default function App() {
       break;
     case 'nosotros':
       content = <NosotrosScreen />;
+      break;
+    case 'historia':
+      content = <HistoryScreen slug={route.slug} />;
       break;
     // Paginas legales (screens/LegalScreen.jsx): #terminos y #privacidad.
     case 'terminos':

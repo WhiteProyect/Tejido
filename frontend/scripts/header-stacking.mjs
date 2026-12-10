@@ -241,7 +241,12 @@ for (const width of WIDTHS) {
       await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), height);
       await page.waitForTimeout(300);
       await page.evaluate(() => window.scrollTo({ top: window.scrollY - 200, behavior: 'instant' }));
-      await page.waitForTimeout(300);
+      // Esperar a que el header termine de reaparecer (no un tiempo fijo): en el navegador de prueba, sin GPU,
+      // el pintado de una pagina larga puede retrasar su transicion; si se pulsa con el header aun a medio
+      // salir, Playwright desplaza la pagina hacia abajo para alcanzar el avatar y eso cierra el menu (el
+      // header se esconde al bajar), un falso fallo.
+      await page.waitForFunction(() => Math.round(document.querySelector('header').getBoundingClientRect().top) === 0, null, { timeout: 3000 });
+      await page.waitForTimeout(100);
       await avatar.click();
       result = await sweep(page, `${width} ${name} menu-usuario`, STEP, { fromCurrent: true });
       const stillOpen = await page.locator('header a[href="#perfil"]').count();
