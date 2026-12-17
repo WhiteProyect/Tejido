@@ -2,7 +2,9 @@
 
 App - Caucasia (historia - cultura - turismo)
 
-Plataforma web de descubrimiento territorial para Caucasia y el Bajo Cauca (Antioquia). Integra historias, eventos, oportunidades y talento local, incluyendo el sello musical Moneystack y sus artistas.
+Plataforma web de descubrimiento territorial para Caucasia y el Bajo Cauca (Antioquia). Integra historias, eventos (agenda), oportunidades, lugares en un mapa vivo, talento contratable, artistas, los seis municipios y la historia de la región, incluyendo el sello musical Moneystack y sus artistas.
+
+El estado detallado del proyecto, las decisiones y las reglas de trabajo están en [CLAUDE.md](CLAUDE.md); manténlo al día en cada cambio estructural.
 
 Identidad visual y filosofía de diseño: [docs/MANUAL_ESENCIA_TEJIDO.md](docs/MANUAL_ESENCIA_TEJIDO.md).
 
@@ -33,12 +35,14 @@ tejido/
 │   │   ├── main.py          # App FastAPI
 │   │   └── seed.py          # Datos iniciales idempotentes
 │   └── tests_fastapi/       # Suite de tests
-├── docs/                    # Manual de identidad de TEJIDO
+├── docs/                    # Manual de identidad, contexto general y handoff de TEJIDO
 ├── frontend/
-│   ├── public/              # Estáticos (assets/artistas/<slug>/, images/)
-│   └── src/                 # App React (components, screens, styles, services)
-├── scripts/                 # Arranque local (INICIAR_TEJIDO.ps1 / .bat)
+│   ├── public/              # Estáticos (images/, videos/; las fotos de contenido viven en Cloudinary)
+│   ├── scripts/             # header-stacking.mjs (prueba npm run test:header)
+│   └── src/                 # App React (components, screens, styles, utils, services)
+├── scripts/                 # Arranque local y scripts de mantenimiento (ver scripts/README.md)
 ├── AGENTS.md                # Reglas de trabajo del proyecto
+├── CLAUDE.md                # Contexto y estado del proyecto para cada sesión
 ├── alembic.ini
 ├── requirements.txt
 └── server.py                # Punto de entrada (uvicorn)
@@ -52,7 +56,7 @@ Requiere `.env` en la raíz con `DATABASE_URL` (ver `.env.example`).
 ./scripts/INICIAR_TEJIDO.ps1
 ```
 
-Levanta backend (`http://127.0.0.1:8765`) y frontend (`http://127.0.0.1:5173`) y abre el navegador. Solo el backend: `python server.py`. Solo el frontend: `npm run dev` dentro de `frontend/`.
+Levanta backend (`http://127.0.0.1:8765`) y frontend (`http://127.0.0.1:5173`) y abre el navegador. Solo el backend, con recarga automática: `npm --prefix frontend run dev:backend` (nodemon; es la forma recomendada en desarrollo). Solo el frontend: `npm run dev` dentro de `frontend/`.
 
 Verificación: `curl http://127.0.0.1:8765/api/health` → `{"status":"ok","database":"ok",...}`.
 
@@ -67,9 +71,20 @@ ENVIRONMENT=development   # "production" oculta /docs, /redoc y /openapi.json
 LOG_LEVEL=INFO
 MAX_BODY_BYTES=1000000
 REQUEST_TIMEOUT_SECONDS=30
+
+# Correo (Resend): invitaciones, verificación de correo, avisos al equipo y de cierre de oportunidades
+RESEND_API_KEY=re_...
+EMAIL_FROM=TEJIDO <tejido@tejido.com.co>
+SUPPORT_EMAIL=...            # avisos al equipo (una o varias, separadas por coma); vacía = no se envían
+FRONTEND_BASE_URL=http://localhost:5173   # base de los enlaces de los correos
+
+# Imágenes (Cloudinary): sin estas tres el backend arranca, pero solo se pueden pegar enlaces
+CLOUDINARY_CLOUD_NAME=...
+CLOUDINARY_API_KEY=...
+CLOUDINARY_API_SECRET=...
 ```
 
-`.env` nunca se versiona.
+`.env` nunca se versiona (plantilla con comentarios en `.env.example`).
 
 ## Base de datos
 
@@ -98,15 +113,17 @@ Cada corrida crea un schema `test_<12 hex>` con una tabla `_test_meta` (hora, pr
 
 En GitHub Actions, `TEST_DATABASE_URL` apunta al Postgres del propio job (`.github/workflows/tests.yml`).
 
+Prueba del frontend: `npm --prefix frontend run test:header` (Playwright; con Vite corriendo en 5173 y la API simulada) comprueba que nada tape el header en las pantallas principales a 1300, 768 y 390 px. Tarda unos 10-15 minutos; se puede correr por partes con `HEADER_ONLY=inicio,agenda` y `HEADER_WIDTHS=390`.
+
 ## Roles
 
 | Rol | Permisos |
 |-----|----------|
-| ADMIN | Moderar, estadísticas, gestión total |
-| GESTOR | Crear/editar publicaciones, gestionar su perfil de artista |
-| CIUDADANO | Ver publicado, guardar, reportar |
+| ADMIN | Publica directo, modera todo, gestiona gestores, ramas, municipios, carrusel, talento y artistas |
+| GESTOR | Publica en su rama (en borrador hasta que se aprueba) y tiene perfil público. Si es **líder de su rama** (no es un rol aparte) aprueba las solicitudes de ingreso y modera a sus participantes |
+| CIUDADANO | Navega, guarda publicaciones y talento, reporta y puede pedir participar en una rama |
 
-Cuentas demo (solo desarrollo): `admin@tejido.co`, `gestor@tejido.co`, `ciudadano@tejido.co`.
+Las cuentas demo del seed (`admin@tejido.co`, `gestor@tejido.co`, `ciudadano@tejido.co`) solo existen en desarrollo y en las pruebas: se borraron de la base real y el seed no corre con `ENVIRONMENT=production`.
 
 ## Seguridad
 
@@ -117,4 +134,4 @@ Cuentas demo (solo desarrollo): `admin@tejido.co`, `gestor@tejido.co`, `ciudadan
 
 ## Estado
 
-Backend migrado a FastAPI + PostgreSQL (Neon). El despliegue (hosting, Docker, dominio) está pendiente y se hará una vez cerrado el desarrollo de funcionalidades.
+Backend en FastAPI + PostgreSQL (Neon), migraciones aplicadas hasta `c2e4f6a8b0d1` (diciembre de 2026). El despliegue (hosting, Docker, dominio) está pendiente y se hará una vez cerrado el desarrollo de funcionalidades. Al desplegar: cambiar el proveedor de teselas del mapa vivo, programar el aviso diario de cierre de oportunidades y tener en cuenta que las fuentes se sirven desde el CDN de Fontshare.

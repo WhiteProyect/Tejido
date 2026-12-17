@@ -1,61 +1,43 @@
-# Scripts de Arranque - TEJIDO
+# Scripts - TEJIDO
 
-Esta carpeta contiene los scripts necesarios para iniciar la aplicación TEJIDO en diferentes plataformas y configuraciones.
+Arranque local y mantenimiento. Todos los scripts que escriben en la base son **dry-run por defecto** y leen la
+conexión de `.env` (nunca la imprimen). Ninguno se corre contra la base principal sin autorización.
 
-## 📁 Contenido
+## Arranque
 
-### `INICIAR_TEJIDO.ps1` (Recomendado)
-**Plataforma:** Windows (PowerShell)  
-**Uso:**
+### `INICIAR_TEJIDO.ps1` (recomendado)
+Windows (PowerShell): levanta el backend (8765) y el frontend con Vite (5173) y abre el navegador.
 ```powershell
-cd C:\Users\Bryan\Tejido\tejido
-.\scripts\INICIAR_TEJIDO.ps1
-```
-
-### `INICIAR_TEJIDO.bat`
-**Plataforma:** Windows (Cmd, invoca el .ps1)  
-**Uso:**
-```cmd
-cd C:\Users\Bryan\Tejido\tejido
-scripts\INICIAR_TEJIDO.bat
-```
-
-### `eliminar_cuentas_demo.py`
-Elimina definitivamente las cuentas demo del seed (admin/gestor/ciudadano@tejido.co) con sus publicaciones; a los artistas solo les suelta el vínculo. Dry-run por defecto, `py scripts/eliminar_cuentas_demo.py --aplicar` para aplicar.
-
-## 🚀 Ejecución Rápida
-
-**Opción 1:** PowerShell (Recomendado -- levanta backend + frontend y abre el navegador)
-```powershell
-cd C:\Users\Bryan\Tejido\tejido
 ./scripts/INICIAR_TEJIDO.ps1
 ```
 
-**Opción 2:** Solo backend, Python directo
-```bash
-cd C:\Users\Bryan\Tejido\tejido
-python server.py
-```
+### `INICIAR_TEJIDO.bat`
+Windows (cmd): invoca el `.ps1`.
 
-## ✅ Verificación
+En desarrollo el backend va con recarga automática: `npm --prefix frontend run dev:backend` (nodemon).
 
-Prueba la conexión:
-```bash
-curl http://127.0.0.1:8765/api/health
-```
+Verificación: `curl http://127.0.0.1:8765/api/health` → `{"status": "ok", "database": "ok", ...}`.
 
-Respuesta esperada:
-```json
-{"status": "ok", "database": "ok", "time": "2026-09-14T..."}
-```
+## Mantenimiento
 
-## 🔧 Configuración
+| Script | Qué hace |
+|---|---|
+| `links_invitacion_admins.py` | Genera los enlaces de invitación de los admins |
+| `marcar_lider.py` | Nombra líder de una rama (`--aplicar` para escribir) |
+| `eliminar_cuentas_demo.py` | Borra las cuentas demo del seed con sus publicaciones (`--aplicar`; ya aplicado en la base real) |
+| `migrar_imagenes_a_cloudinary.py` | Sube a Cloudinary las fotos de artistas y las portadas de categoría (ya aplicado) |
+| `migrar_imagenes_municipios.py` | Sube a Cloudinary las imágenes de los municipios y las registra (`--apply --yes`; ya aplicado) |
+| `verificar_datos_municipios.py` | Muestra los datos rápidos de los municipios (Wikidata y Open-Meteo), solo lectura |
+| `preview_correos.py <carpeta>` | Genera la vista previa de los correos sin enviarlos |
 
-Host, puerto y demas variables se leen desde `.env` (ver `.env.example` en la
-raiz del proyecto), via `pydantic-settings` en `backend/service/core/config.py`
--- ya no hay un `backend/config.py` con valores hardcodeados.
+El aviso diario de cierre de oportunidades es un módulo: `py -m backend.service.scripts.send_opportunity_reminders`
+(dry-run; `--send` envía).
+
+## Configuración
+
+Las variables se leen de `.env` (plantilla en `.env.example`) vía `pydantic-settings`
+(`backend/service/core/config.py`).
 
 ---
 
-**Última actualización:** 2026-09-14  
-**Estado:** ✅ Funcional (FastAPI + PostgreSQL/Neon)
+**Última actualización:** 2026-12-16
