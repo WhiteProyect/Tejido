@@ -213,8 +213,10 @@ La identidad se extrae del territorio, no de tendencias genéricas:
 - **Menta**: vegetación y crecimiento.
 - **Morado**: memoria ancestral y misterio.
 
-DM Sans es la voz tipográfica principal. Arial se usa como acento (peso y
-color, sin cursiva) para el énfasis poético dentro de títulos. Los símbolos tampoco son
+Desde diciembre de 2026 la tipografía son dos familias de Fontshare: Clash Display para
+todos los títulos (en mayúsculas, salvo los que muestran datos del usuario) y Cabinet
+Grotesk para todo lo demás. El énfasis poético dentro de los títulos es solo de color, en
+la misma fuente y sin cursiva. Los símbolos tampoco son
 ornamento: el río/serpiente es conexión, los tres círculos son encuentro, los
 sellos son recorrido, las rutas punteadas son caminos y la cronología son los
 hilos del tiempo. El manual de esencia define las reglas precisas de uso,

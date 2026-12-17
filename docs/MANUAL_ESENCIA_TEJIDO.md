@@ -65,74 +65,63 @@ La paleta de TEJIDO no es decorativa. Cada color existe porque representa algo v
 
 ## 2. TIPOGRAFÍA
 
-### FUENTE PRINCIPAL — DM Sans
+**Cambio de diciembre de 2026:** TEJIDO pasa a dos familias, las dos de Indian Type Foundry (Fontshare). Se retiran DM Sans, el acento en Arial y las fuentes de prueba intermedias (Knewave, Gloock, Quilon, Bricolage Grotesque, Instrument Sans). Ninguna fuente del sitio va en cursiva.
 
-**Carga:** `@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');`
+**Carga:** desde el CDN de Fontshare (`cdn.fontshare.com`), con `@font-face` en `frontend/src/styles/tailwind.css` y precarga en `frontend/index.html`. Su licencia (ITF Free Font License) permite usarlas en la web, pero prohíbe distribuir los archivos en repositorios públicos: por eso **no** se guardan en `public/fonts`. Las dos traen tildes, ñ, ü, ¿ y ¡.
 
-**Pesos utilizados:**
-- 400 — Texto general, descripciones
-- 500 — Texto secundario con peso
-- 600 — Nombres, etiquetas, metadata
-- 700 — Subtítulos, botones, elementos de acento
-- 800 — Títulos principales, h1, h2
+### FUENTE DE TÍTULOS — Clash Display
 
-**Por qué DM Sans:**
-DM Sans no es una fuente corporativa fría. Es una fuente geometric sans-serif que tiene alma humana. Sus formas son redondeadas pero precisas, modernas pero no distantes. Transmite:
+**Peso utilizado:** Semibold 600 (un solo archivo, declarado para todo el rango de pesos: un título con `font-bold` o `font-black` se ve igual, sin negrita sintética).
 
-- **Cercanía** — No intimida. Invita a leer.
-- **Claridad** — En tamaños pequeños sigue siendo legible.
-- **Modernidad** — Sin ser tendencia pasajera.
-- **Humanidad** — Sin ser infantil ni cursiva innecesariamente.
+**Por qué Clash Display:** una sans geométrica de trazo grueso y presencia de cartel. En mayúsculas tiene la fuerza de un aviso de plaza o de una valla de fiesta, sin perder limpieza.
 
-**Cuándo usarla:** Para TODO el texto de la plataforma. Títulos, descripciones, botones, metadata, navegación.
+**Cuándo usarla:** en **todos** los h1, h2 y h3 del sitio, sin excepción de pantalla (pantallas públicas, dashboards, login, Moneystack, perfil de artista), y en las etiquetas de la barra vertical del admin. Utilidad: `font-title`.
 
-**Cuándo NO usarla:** Nunca. DM Sans es la voz de TEJIDO.
+**Reglas:**
+- Los títulos van en **MAYÚSCULAS** (regla global de h1-h3 en `tailwind.css`).
+- Excepción: los títulos que muestran **datos del usuario** —nombre de un artista, de un gestor, de un municipio o de un talento, título de una publicación— llevan `normal-case`, porque el usuario los escribió así y las mayúsculas los deformarían.
+- El espacio entre palabras de Clash Display es angosto: los títulos llevan `word-spacing` extra (0,1-0,12 em) para que las palabras no se junten.
 
-### FUENTE DE ACENTO — Arial
+### FUENTE DE TEXTO — Cabinet Grotesk
 
-**Pesos utilizados:**
-- Bold 700 — Énfasis dentro de títulos y acentos con color
+**Pesos utilizados:** Regular 400 y Bold 700. Un peso intermedio se pinta con el más cercano: 500 con la 400; 600 y 800 con la 700 (`font-synthesis: none`).
 
-**Cambio del 2026-11-09:** el dueño pidió retirar la cursiva de Playfair Display y usar **Arial** en todos los textos que antes la usaban. Arial es una fuente de sistema: no se carga desde Google Fonts. El énfasis se conserva con peso, color y subrayado, sin inclinación.
+**Por qué Cabinet Grotesk:** una grotesca cálida y muy legible en tamaños pequeños, con carácter propio sin llamar la atención. Es la voz de los párrafos, como una conversación con alguien que conoce su territorio.
 
-**Por qué Arial:**
-- **Claridad** — Legible en todos los tamaños y sistemas.
-- **Sobriedad** — El acento va en el color y el peso, no en la forma de la letra.
-- **Consistencia** — La misma familia en cualquier navegador, sin depender de una descarga externa.
+**Cuándo usarla:** para **todo lo que no es título**: párrafos, descripciones, botones, formularios, navegación, metadata, el saludo del hero, los globos de Hilo y Moneystack. Utilidad: `font-body` (y sus alias `font-sans`, `font-display`, `font-subtitle`, `font-moneystack`).
 
-**Ejemplo de uso correcto:**
-```html
-<h1>Donde el río <em>cuenta</em> historias</h1>
-```
-```css
-.hero-cultural-title em {
-  color: var(--sunset);
-  font-family: Arial, Helvetica, sans-serif;
-  font-style: normal;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--gold);
-  text-underline-offset: 8px;
-  text-decoration-thickness: 3px;
-}
+### LA PALABRA CLAVE DE LOS TÍTULOS
+
+El énfasis poético ya no cambia de fuente ni se inclina: **la palabra clave va en la misma fuente del título y solo cambia de color.** En la entrada común de las pantallas (`components/ScreenIntro.jsx`) se marca entre llaves:
+
+```jsx
+<ScreenIntro eyebrow="Voces desde capital" title="Descubre el {tejido} de la cultura" color="verde" />
 ```
 
-**Cuándo usarla:** Solo en `<em>` dentro de títulos principales (h1, h2) para resaltar una palabra con carga emocional.
+Colores posibles (`KEYWORD_COLORS` en `components/uiStyles.js`, contraste sobre papel `#fff9ec`):
 
-**Cuándo NO usarla:** Para cuerpo de texto, descripciones, botones, metadata, navegación. La voz de los párrafos sigue siendo DM Sans.
+| Color | Hex | Contraste | Uso |
+|-------|-----|-----------|-----|
+| Verde | `#276749` | 7,1:1 | Explorar, Talento, Categoría |
+| Naranja | `#b8502b` | 4,7:1 | Municipios, Artistas |
+| Celeste | `#1d8fa3` | 3,6:1 | Agenda, Guardadas, Historia (solo texto grande) |
+| Morado | `#8a4f7d` | 5,7:1 | Oportunidades, Nosotros |
+
+En el saludo del hero, "Soy Hilo" va en dorado (`--gold`).
 
 ### ESCALA TIPOGRÁFICA
 
 | Elemento | Tamaño | Peso | Fuente |
 |----------|--------|------|--------|
-| **h1 Hero** | `clamp(52px, 6.5vw, 96px)` | 800 | DM Sans |
-| **h1 General** | `clamp(46px, 5.6vw, 84px)` | 800 | DM Sans |
-| **h2** | `clamp(40px, 5vw, 64px)` | 800 | DM Sans |
-| **h3** | `24px` | 700 | DM Sans |
-| **Subtítulo** | `18-19px` | 400-500 | DM Sans |
-| **Cuerpo** | `14-16px` | 400 | DM Sans |
-| **Metadata** | `11-13px` | 600-700 | DM Sans |
-| **Eyebrow** | `11px` | 800 | DM Sans |
+| **Título de pantalla** (h1, `TITLE_SCREEN`) | `clamp(34px, 4.6vw, 68px)`, mayúsculas | 600 | Clash Display |
+| **Título de sección** (h2, `TITLE_SECTION`) | `clamp(24px, 2.8vw, 38px)`, mayúsculas | 600 | Clash Display |
+| **Título de tarjeta** (h3, `TITLE_CARD`) | `20px` | 600 | Clash Display |
+| **Título de dashboards, legales y 404** (`H1`) | `clamp(28px, 5.6vw, 84px)`, mayúsculas | 600 | Clash Display |
+| **Saludo del hero** (h2) | `clamp(26px, 3.2vw, 42px)`, mayúsculas | 600 | Clash Display |
+| **Descripción de entrada** (`INTRO_TEXT`) | `18px` (17 en móvil) | 400 | Cabinet Grotesk |
+| **Cuerpo** | `14-17px` | 400 | Cabinet Grotesk |
+| **Metadata** | `11-13px` | 700 | Cabinet Grotesk |
+| **Antetítulo / eyebrow** (`EYEBROW`) | `11px`, mayúsculas, tracking `.18em` | 700 | Cabinet Grotesk |
 | **Sellos** | `32px` (emoji) | — | Emoji |
 
 ### SENSACIÓN DE LA TIPOGRAFÍA
@@ -490,7 +479,7 @@ color: white;
 **Patrón de sección:**
 ```
 [Section Badge: 11px, uppercase, river color, pill shape]
-[Section Title: clamp(40px, 5vw, 64px), bold, con em en Arial]
+[Section Title: Clash Display en mayúsculas, clamp(24px, 2.8vw, 38px); la palabra clave en color, misma fuente]
 [Section Description: 18px, muted, max-width 500px]
 [Content: grid, flex, o scroll horizontal]
 ```
@@ -964,7 +953,7 @@ La diferencia entre TEJIDO y un periódico es que TEJIDO no te dice qué pasó. 
 
 ### TÍTULOS
 
-**Son cortos, poéticos y directos.** Usan el énfasis en Arial (peso y color, sin cursiva) para resaltar una palabra con carga emocional.
+**Son cortos, poéticos y directos.** Resaltan una palabra con carga emocional con el color, en la misma fuente del título y sin cursiva (en la entrada de pantalla, entre llaves: `{cuenta}`).
 
 - "Donde el río *cuenta* historias"
 - "Tus *sellos* del Bajo Cauca"
