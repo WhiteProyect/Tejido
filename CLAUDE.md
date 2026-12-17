@@ -63,9 +63,11 @@ TEST_DATABASE_URL=...      # solo pytest: rama de Neon dedicada a pruebas (nunca
 **Líder por rama (decisión 2026-10-24, bloque cerrado el 2026-10-25)**: máximo un líder por rama (lo fuerza la base); solo el ADMIN lo nombra/cambia/quita (cobertura de ramas en el panel de Gestores, o `scripts/marcar_lider.py`). El líder aprueba las solicitudes de ingreso a su rama (`branch_join_requests`: el ciudadano aprobado pasa a GESTOR participante) y modera lo que publican sus participantes; lo del líder lo modera el ADMIN; sin líder, todo lo gestiona el ADMIN. El ADMIN modera todo. Permisos siempre en el backend con la rama de la base (`services/branches.py`).
 
 **Admins reales (ya activaron su cuenta; los links de invitación ya se usaron)**:
-- id 4: Camilo (bryan.giraldo.0906@gmail.com)
-- id 5: Santi (MONEYSTACK999@gmail.com)
-- id 6: Daniel (danielopg1008@gmail.com)
+- id 4: Camilo
+- id 5: Santi
+- id 6: Daniel
+
+Los correos de los admins están en la base (tabla `users`), no en el repo.
 
 **Cuentas en la base real (2026-12-16)**: 8 cuentas — 3 admins (ids 4-6), 2 gestores (los dos son **líderes de su rama**) y 3 ciudadanos; ids 4-8 y 59-61. El primer gestor fue Eze kiel (id 7, organización "Pizza party", rama GASTRONOMIA_CULTURAL, líder desde el 2026-10-24 con `scripts/marcar_lider.py`) y el primer ciudadano, ezequiel (id 8). Las cuentas demo del seed (ids 1-3) y sus publicaciones se eliminaron con `scripts/eliminar_cuentas_demo.py`; Og Mauro quedó sin dueño (`user_id` NULL). `seed_database()` ya no corre con `ENVIRONMENT=production`.
 
