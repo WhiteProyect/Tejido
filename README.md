@@ -14,7 +14,7 @@ Identidad visual y filosofía de diseño: [docs/MANUAL_ESENCIA_TEJIDO.md](docs/M
 |------|------------|
 | Backend | FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2 (pydantic-settings), Uvicorn |
 | Base de datos | PostgreSQL (Neon), esquema versionado con Alembic |
-| Frontend | React, Vite, framer-motion |
+| Frontend | React, Vite, Tailwind CSS v4, framer-motion; fuentes Clash Display y Cabinet Grotesk desde el CDN de Fontshare |
 | Tests / CI | pytest (esquema temporal en una base de pruebas aparte: rama de Neon `TEST_DATABASE_URL`) + GitHub Actions |
 
 ## Estructura
@@ -78,7 +78,7 @@ py -m alembic upgrade head        # aplicar migraciones
 py -m alembic revision --autogenerate -m "descripcion"   # nueva migración
 ```
 
-Todo cambio de esquema pasa por Alembic. El seed (`backend/service/seed.py`) es idempotente e incluye cuentas demo y los artistas Og Mauro y DJ Apolo.
+Todo cambio de esquema pasa por Alembic, y el archivo de cada migración se sube al repo junto con aplicarla: si la base queda en una revisión sin archivo, `alembic` deja de funcionar ("Can't locate revision"). Las tablas `sponsors` y `analytics_events` existen en la base y tienen migración, pero aún no modelo en `models/tables.py`. El seed (`backend/service/seed.py`) es idempotente e incluye cuentas demo y los artistas Og Mauro y DJ Apolo.
 
 ## Tests
 
