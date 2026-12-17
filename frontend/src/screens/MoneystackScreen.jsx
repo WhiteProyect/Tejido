@@ -89,7 +89,7 @@ export default function MoneystackScreen({ user }) {
           ) : (
             <img
               className="size-full object-contain"
-              src="/images/moneystack/logo.png"
+              src="/images/moneystack/logo.webp"
               alt="Logo de MoneyStack"
               onError={() => setLogoFailed(true)}
             />

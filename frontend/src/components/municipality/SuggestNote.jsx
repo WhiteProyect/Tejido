@@ -6,7 +6,7 @@ export const CONTACT_DRAFT_KEY = 'tejido_contacto_borrador';
 export default function SuggestNote({ title, text, draft }) {
   return (
     <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-dashed border-[#d9cfbe] bg-[#fffaf2] p-6 max480:p-5">
-      <img src="/images/hilo/hilo-senala.png" alt="" width="88" height="88" className="size-[88px] shrink-0 object-contain" loading="lazy" decoding="async" />
+      <img src="/images/hilo/hilo-senala.webp" alt="" width="88" height="88" className="size-[88px] shrink-0 object-contain" loading="lazy" decoding="async" />
       <div className="min-w-0 flex-1 basis-[240px]">
         <p className="m-0 text-[17px] font-bold text-ink">{title}</p>
         <p className="mt-1 mb-0 text-[15px] leading-[1.55] text-[#53645c]">{text}</p>

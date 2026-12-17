@@ -12,6 +12,7 @@ import Icon from './Icon.jsx';
 import { TitleText } from './ScreenIntro.jsx';
 import { BTN_GHOST, BTN_INK_LG, BTN_INK_MD } from './uiStyles.js';
 import Threads from './Threads.jsx';
+import { poseSrc } from './hilo/hiloLook.js';
 import { HERO_CARDS, HERO_SCENES } from '../utils/heroCards.js';
 
 const GREETING = {
@@ -199,7 +200,7 @@ export default function HeroInteractive({ onExplore, publications = [] }) {
         <div className={`flex flex-col items-center ${isGreeting ? `mb-6 ${GREETING_ROW}` : 'mb-8'}`}>
           <img
             className={`h-[300px] w-auto mb-5 ${isGreeting ? GREETING_HILO : ''} object-contain animate-[heroHiloFloat_3.6s_ease-in-out_infinite] motion-reduce:animate-none drop-shadow-[0_18px_28px_rgba(12,36,30,0.2)] max768:h-[210px]`}
-            src={`/images/hilo/${currentData.pose}`}
+            src={poseSrc(currentData.pose)}
             alt="Hilo, guía de TEJIDO"
           />
 

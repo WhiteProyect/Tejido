@@ -45,7 +45,7 @@ const OVER_O = 0.08;
 // tinta del racimo en px de la imagen de fondo (borde que pisa la letra) y los origenes de giro.
 const UNITS = {
   left: {
-    back: { src: '/images/flora/flora-izq-fondo.png', w: 406, h: 434 },
+    back: { src: '/images/flora/flora-izq-fondo.webp', w: 406, h: 434 },
     front: { src: '/images/flora/flora-izq-frente.png', w: 390, h: 434 },
     // izq-frente cae en (109, 0) px de izq-fondo (26,847 % del ancho de la rama).
     offset: 109,
@@ -58,7 +58,7 @@ const UNITS = {
     frontOrigin: `${((109 + 135) / 406) * 100}% 0%`,
   },
   right: {
-    back: { src: '/images/flora/flora-der-fondo.png', w: 469, h: 434 },
+    back: { src: '/images/flora/flora-der-fondo.webp', w: 469, h: 434 },
     front: { src: '/images/flora/flora-der-frente.png', w: 427, h: 434 },
     // der-frente cae en (17, 0) px de der-fondo (3,625 % del ancho de la rama).
     offset: 17,

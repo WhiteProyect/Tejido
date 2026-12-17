@@ -22,7 +22,7 @@
  * Personalidad (sin cambios): saludo según la hora, confeti al descubrir algo, poses que
  * cambian con el contexto y un mensaje si el usuario lleva un rato inactivo.
  *
- * Poses de Hilo (imágenes PNG en /images/hilo/): saluda, senala, lee, piensa, explica,
+ * Poses de Hilo (WebP en /images/hilo/, nombradas por su PNG original; ver poseSrc): saluda, senala, lee, piensa, explica,
  * celebra, sorprendido, descubre, teje.
  */
 

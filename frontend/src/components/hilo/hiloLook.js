@@ -24,12 +24,14 @@ export const POSE_BY_NODE = {
 };
 export const REST_POSE = POSE_BY_NODE.reposo;
 
-// Poses que el panel puede mostrar de inmediato (nudos, reposo y "pensando" del chat). Son PNG pesados
-// (2-4.5 MB): se precargan al abrir el panel o al pasar por el lanzador para que el cambio no parpadee.
+// Poses que el panel puede mostrar de inmediato (nudos, reposo y "pensando" del chat). Son WebP de
+// 16-76 KB: se precargan al abrir el panel o al pasar por el lanzador para que el cambio no parpadee.
 const PRELOAD = [...new Set([...Object.values(POSE_BY_NODE), 'hilo-piensa.png', 'hilo-explica.png'])];
 const preloaded = new Map();
 
-export const poseSrc = (pose) => `/images/hilo/${pose}`;
+// Las poses se nombran por su PNG original ('hilo-saluda.png'); en /images/hilo/ se sirven en WebP, al
+// doble del tamano maximo en pantalla (los PNG quedaron en tejido-originales/hilo/).
+export const poseSrc = (pose) => `/images/hilo/${pose.replace(/\.png$/, '.webp')}`;
 
 export function preloadPoses() {
   for (const pose of PRELOAD) {
