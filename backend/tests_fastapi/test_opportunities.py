@@ -339,7 +339,7 @@ def test_closes_today_late_in_bogota_is_open(db, opps, monkeypatch):
 
 def test_public_fields(db, opps):
     full = opps.add(end_date=at(days(3), 17), tagline="Eslogan", tags=["Jóvenes"], branch="CINE_AUDIOVISUAL", municipality="elbagre")
-    bare = opps.add(image="degradado-viejo(red, blue)", branch="DANZA", municipality=None, location=" ", type_slug="nada", link=None)
+    bare = opps.add(image="degradado-viejo(red, blue)", branch="DANZA", location=" ", type_slug="nada", link=None)
     data = build(db)
     item = data["open"][0]
     assert set(item) == ITEM_KEYS | {"tagline", "tags"}
@@ -348,7 +348,7 @@ def test_public_fields(db, opps):
     assert item["cultural_category"] == "cine-audiovisual" and item["end_date"] == "2026-11-07T17:00:00"
     other = next(i for i in data["open_ended"] if i["id"] == bare.id)
     assert set(other) == ITEM_KEYS and other["type"] is None and "danza" in other["image"]
-    assert other["municipality"] is None and other["location"] is None and other["link"] is None
+    assert other["municipality"] == "caucasia" and other["location"] is None and other["link"] is None
     dumped = json.dumps(data)
     for key in PRIVATE_KEYS:
         assert f'"{key}"' not in dumped, key

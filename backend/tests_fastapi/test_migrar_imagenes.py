@@ -58,7 +58,7 @@ def artist(public_dir):
     base = f"/assets/artistas/{slug}"
     with schema_session() as db:
         row = Artist(name="Prueba", stage_name=f"Prueba {slug}", slug=slug, image=f"{base}/perfil.jpg",
-                     hero_image=f"{base}/perfil.jpg", created_at=now_utc())
+                     hero_image=f"{base}/perfil.jpg", municipality="caucasia", created_at=now_utc())
         db.add(row)
         db.flush()
         db.add_all([

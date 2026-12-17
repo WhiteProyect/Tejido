@@ -212,7 +212,7 @@ def test_only_current_events_with_a_point(db, events):
 def test_point_payload_is_generic_and_public(db, events):
     row = events.add(start_date=at(days(2), 18, 30), end_date=at(days(2), 22), tradition_text="Cada año",
                      municipality="elbagre", cultural_category="CINE_AUDIOVISUAL", point=(7.5973, -74.812))
-    bare = events.add(image="degradado-viejo(red, blue)", municipality=None, cultural_category="DANZA", location=" ")
+    bare = events.add(image="degradado-viejo(red, blue)", cultural_category="DANZA", location=" ")
     data = map_service.build_map_points(db, today=TODAY)
     point = next(p for p in data["points"] if p["id"] == row.id)
     assert set(point) == POINT_KEYS
@@ -223,7 +223,7 @@ def test_point_payload_is_generic_and_public(db, events):
     assert point["start_date"] == f"{days(2).isoformat()}T18:30:00" and point["tradition_text"] == "Cada año"
     assert len(point["summary"]) <= 140
     other = next(p for p in data["points"] if p["id"] == bare.id)
-    assert "danza" in other["image"] and other["municipality"] is None and other["location"] is None
+    assert "danza" in other["image"] and other["municipality"] == "caucasia" and other["location"] is None
     dumped = json.dumps(data)
     for key in PRIVATE:
         assert f'"{key}"' not in dumped, key

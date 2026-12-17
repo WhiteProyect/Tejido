@@ -55,7 +55,7 @@ class Content:
 
     def publication(self, kind="HISTORIA", branch="MUSICA", status="PUBLISHED", image="https://img.test/p.jpg", **extra):
         at = self._tick()
-        values = {"title": f"Pub {uuid.uuid4().hex[:6]}", "summary": "Resumen", "content": "Contenido", **extra}
+        values = {"title": f"Pub {uuid.uuid4().hex[:6]}", "summary": "Resumen", "content": "Contenido", "municipality": "caucasia", **extra}
         row = Publication(author_id=self.user_id, category_id=self.categories[kind], kind=kind, image=image,
                           status=status, cultural_category=branch, created_at=at, updated_at=at,
                           moderation_note="nota privada", **values)
@@ -76,7 +76,8 @@ class Content:
 
     def artist(self, name, featured=False, active=True, image="https://img.test/a.jpg", bio="Bio", moneystack=True, **extra):
         row = Artist(user_id=self.user_id, name=name, stage_name=name, slug=f"{name.lower()}-{uuid.uuid4().hex[:6]}",
-                     bio=bio, image=image, featured=featured, active=active, moneystack=moneystack, created_at=self._tick(), **extra)
+                     bio=bio, image=image, featured=featured, active=active, moneystack=moneystack, created_at=self._tick(),
+                     **{"municipality": "caucasia", **extra})
         self.db.add(row)
         self.db.flush()
         return row
@@ -231,7 +232,7 @@ def test_badge_tags_tagline_and_sheet(db, content):
     event = content.publication(kind="EVENTO", branch="MUSICA", municipality="caucasia", location="Malecón de Caucasia",
                                 start_date=at(TODAY + timedelta(days=4)), tagline="Una frase breve",
                                 tags=["Música", "Río", "Comunidad"])
-    story = content.publication(kind="HISTORIA", branch="DANZA", location=" ")
+    story = content.publication(kind="HISTORIA", branch="DANZA", location=" ", municipality="taraza")
     talent = content.talent(branch="TEATRO", tagline="Teatro de calle", description="Descripcion larga")
     slides = by_key(build(db))
     ev = slides[f"publication-{event.id}"]
@@ -240,8 +241,8 @@ def test_badge_tags_tagline_and_sheet(db, content):
     assert ev["tagline"] == "Una frase breve" and ev["category_label"] == "Música"
     assert ev["location"] == "Malecón de Caucasia" and ev["start_date"].startswith("2026-11-07") and "end_date" not in ev
     st = slides[f"publication-{story.id}"]
-    assert st["badge"] == "Historia" and st["tags"] == ["Danza"]
-    assert not {"municipality", "tagline", "location", "start_date", "end_date"} & set(st)
+    assert st["badge"] == "Historia · Tarazá" and st["tags"] == ["Danza"] and st["municipality"] == "Tarazá"
+    assert not {"tagline", "location", "start_date", "end_date"} & set(st)
     tal = slides[f"talent-{talent.id}"]
     assert tal["kind"] == "TALENT" and tal["badge"] == "Talento · Caucasia" and tal["tags"] == ["Teatro"]
     assert tal["tagline"] == "Teatro de calle" and tal["summary"] == "Descripcion larga" and tal["municipality"] == "Caucasia"
@@ -338,7 +339,7 @@ def test_featuring_or_archiving_an_artist_is_seen_on_the_next_load(client):
     session = next(gen)
     user_id = session.execute(select(func.min(User.id))).scalar_one()
     artist = Artist(user_id=user_id, name="Etag", stage_name="Etag", slug=f"etag-{uuid.uuid4().hex[:6]}", bio="Bio",
-                    featured=False, active=True, created_at=now_utc())
+                    featured=False, active=True, municipality="caucasia", created_at=now_utc())
     session.add(artist)
     session.commit()
     try:
@@ -440,9 +441,9 @@ def test_tejido_artist_card(db, content):
     assert card["tags"] == ["Bullerengue", "Nechí", "Música"] and "Moneystack" not in card["tags"]
     assert card["href"] == f"#artista/{artist.slug}" and card["cta_label"] == "Ver perfil"
     assert slides[f"artist-{money.id}"]["sello"] == "MONEYSTACK"
-    # Sin genero ni municipio: solo "Musica".
+    # Sin genero: municipio y "Musica".
     bare = content.artist("Seco", moneystack=False)
-    assert by_key(build(db))[f"artist-{bare.id}"]["tags"] == ["Música"]
+    assert by_key(build(db))[f"artist-{bare.id}"]["tags"] == ["Caucasia", "Música"]
 
 
 def test_no_content_only_artists_featured_first(db, content):

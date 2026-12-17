@@ -3,28 +3,22 @@
 - Obligatorio al crear y editar (422 MUNICIPALITY_REQUIRED) en todos los tipos y roles; moderar no
   lo exige.
 - Filtros ?municipality= y GET /api/municipalities/{slug} (solo lo publico, sin claves privadas).
-- scripts/backfill_municipality.py: el dry-run no escribe; la deduccion ignora tildes y mayusculas
-  y deja "SIN DEDUCIR" lo que no coincide.
 - La migracion c5e8a1d4f7b2, en un schema aparte: CHECK, indice y reversible.
+- La migracion 086989c85c1c: NOT NULL en las dos tablas, reversible.
 """
 import importlib.util
-import io
 import json
 import uuid
-from contextlib import redirect_stdout
 from pathlib import Path
 
 import pytest
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
-from sqlalchemy import create_engine, delete, select, text, update
-from sqlalchemy.exc import DBAPIError, IntegrityError
+from sqlalchemy import create_engine, select, text
+from sqlalchemy.exc import IntegrityError
 
 from backend.service.core.config import settings
-from backend.service.db.session import get_db
-from backend.service.main import app
-from backend.service.models.tables import Artist, OpportunityType, PlaceCategory, Publication, TalentProfile
-from backend.service.schemas.municipalities import deduce_municipality
+from backend.service.models.tables import OpportunityType, PlaceCategory, TalentProfile
 from backend.service.services import municipalities as municipality_service
 from backend.tests_fastapi.test_branches import admin, branch_cleanup, gestor, join, leader, sent  # noqa: F401
 from backend.tests_fastapi.test_gestor_category import body, category_ids  # noqa: F401
@@ -36,13 +30,6 @@ ROOT = Path(__file__).resolve().parents[2]
 KINDS = ("HISTORIA", "EVENTO", "OPORTUNIDAD", "TALENTO", "INICIATIVA", "LUGAR")
 PRIVATE_KEYS = {"email", "author_id", "user_id", "created_by", "representative_user_id", "moderation_note",
                 "status", "deleted", "author"}
-
-
-def load_script():
-    spec = importlib.util.spec_from_file_location("backfill_municipality", ROOT / "scripts" / "backfill_municipality.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def publication(category_ids, kind, title, **extra):
@@ -104,21 +91,13 @@ def test_publication_requires_valid_municipality_for_every_role_and_kind(client,
             assert detail["municipality"] == "nechi"
 
 
-def test_editing_an_old_publication_requires_the_municipality_but_moderation_does_not(client, category_ids, roles):  # noqa: F811
-    part_h, lead_h = roles["participante"], roles["lider"]
-    pub = client.post("/api/publications", json=publication(category_ids, "HISTORIA", "Antigua sin municipio"),
+def test_editing_a_publication_requires_the_municipality(client, category_ids, roles):  # noqa: F811
+    part_h = roles["participante"]
+    pub = client.post("/api/publications", json=publication(category_ids, "HISTORIA", "Con municipio"),
                       headers=part_h).json()["id"]
-    with schema_session() as session:  # como las anteriores al campo
-        session.execute(update(Publication).where(Publication.id == pub).values(municipality=None))
-    data = publication(category_ids, "HISTORIA", "Antigua sin municipio, editada")
+    data = publication(category_ids, "HISTORIA", "Con municipio, editada")
     data.pop("municipality")
     assert client.put(f"/api/publications/{pub}", json=data, headers=part_h).status_code == 422
-    assert client.post(f"/api/publications/{pub}/submit", headers=part_h).status_code == 200
-    # Moderar (aprobar) no pide municipio aunque la publicacion no lo tenga.
-    approved = client.patch(f"/api/publications/{pub}/status", json={"status": "PUBLISHED", "note": ""}, headers=lead_h)
-    assert approved.status_code == 200, approved.text
-    with schema_session() as session:
-        assert session.execute(select(Publication.municipality).where(Publication.id == pub)).scalar_one() is None
     edited = client.put(f"/api/publications/{pub}", json={**data, "municipality": "caceres"}, headers=part_h)
     assert edited.status_code == 200, edited.text
     assert client.get(f"/api/publications/{pub}", headers=part_h).json()["municipality"] == "caceres"
@@ -155,10 +134,6 @@ def test_artist_requires_municipality_and_keeps_the_sello(client, admin):  # noq
     # Editar: si viene, debe ser valido; no se puede vaciar.
     for bad in ("", "medellin", None):
         assert client.put(f"/api/artists/{artist_id}", json={"municipality": bad}, headers=admin).status_code in (400, 422)
-    # Un artista antiguo sin municipio obliga a elegirlo al guardar.
-    with schema_session() as session:
-        session.execute(update(Artist).where(Artist.id == artist_id).values(municipality=None))
-    assert client.put(f"/api/artists/{artist_id}", json={"genre": "Champeta"}, headers=admin).status_code == 422
     ok = client.put(f"/api/artists/{artist_id}", json={"genre": "Champeta", "municipality": "caceres"}, headers=admin)
     assert ok.status_code == 200, ok.text
     assert client.get(f"/api/artists/{slug}").json()["artist"]["municipality"] == "caceres"
@@ -219,91 +194,6 @@ def test_municipality_endpoint(client):
         assert client.get(f"/api/municipalities/{slug}").status_code == 404, slug
 
 
-# ─────────────────────────── script de relleno ───────────────────────────
-
-def test_deduction_ignores_accents_and_case_and_never_assumes_caucasia():
-    assert deduce_municipality("NECHÍ, centro") == "nechi"
-    assert deduce_municipality("parque de LAS BANDERAS") == "caucasia"
-    assert deduce_municipality("Barrio El Pando") == "caucasia"
-    assert deduce_municipality("CÁCERES") == "caceres"
-    assert deduce_municipality("vereda de el bagre") == "elbagre"
-    assert deduce_municipality("Tarazá") == "taraza"
-    assert deduce_municipality("Zaragoza") == "zaragoza"
-    for text_ in ("Medellín", "Parque del camello en las casetas de comida", "", None):
-        assert deduce_municipality(text_) is None
-
-
-@pytest.fixture
-def script_db(monkeypatch, client):
-    """El script usa SessionLocal: se apunta al schema de test."""
-    from backend.service.db import session as session_module
-
-    def session_local():
-        gen = app.dependency_overrides[get_db]()
-        return next(gen)
-    monkeypatch.setattr(session_module, "SessionLocal", session_local)
-    created = {"publications": [], "artists": []}
-    yield created
-    with schema_session() as session:
-        session.execute(delete(Publication).where(Publication.id.in_(created["publications"])))
-        session.execute(delete(Artist).where(Artist.id.in_(created["artists"])))
-
-
-def test_backfill_dry_run_writes_nothing_and_apply_fills_only_deduced(script_db, client, admin, category_ids):  # noqa: F811
-    script = load_script()
-    rows = {}
-    for key, location, municipality in (("deducible", "Nechí, sector el puerto", None),
-                                        ("sin_deducir", "Casa de la cultura de Medellín", None),
-                                        ("ya_tiene", "Malecón de Caucasia", "zaragoza")):
-        pub = client.post("/api/publications", json=publication(category_ids, "HISTORIA", f"Relleno {key} {uuid.uuid4().hex[:4]}",
-                                                                location=location), headers=admin).json()["id"]
-        with schema_session() as session:
-            session.execute(update(Publication).where(Publication.id == pub).values(municipality=municipality))
-        rows[key] = pub
-        script_db["publications"].append(pub)
-    artist = client.post("/api/artists", json={"moneystack": True, "stage_name": f"Relleno {uuid.uuid4().hex[:6]}", "city": "Tarazá",
-                                              "municipality": "caucasia"}, headers=admin).json()["id"]
-    script_db["artists"].append(artist)
-    with schema_session() as session:
-        session.execute(update(Artist).where(Artist.id == artist).values(municipality=None))
-
-    def current():
-        with schema_session() as session:
-            pubs = dict(session.execute(select(Publication.id, Publication.municipality).where(Publication.id.in_(rows.values()))).all())
-            return pubs, session.execute(select(Artist.municipality).where(Artist.id == artist)).scalar_one()
-
-    before = current()
-    out = io.StringIO()
-    with redirect_stdout(out):
-        plan = script.main([])  # dry-run por defecto
-    assert current() == before  # no escribio nada
-    report = out.getvalue()
-    missing = report.split("SIN DEDUCIR")[1]
-    assert str(rows["sin_deducir"]) in missing.split("=== ARTISTAS")[0]
-    deduced = {row["id"]: row["deduced"] for row in plan["publications"]["rows"]}
-    assert deduced[rows["deducible"]] == "nechi" and deduced[rows["sin_deducir"]] is None
-    assert rows["ya_tiene"] not in deduced  # ya tenia municipio: ni se propone
-
-    # El dry-run es de solo lectura de verdad: en su transaccion la base rechaza escribir.
-    with schema_session() as session:
-        session.execute(text("SET TRANSACTION READ ONLY"))
-        with pytest.raises(DBAPIError):
-            script.apply_plan(session, plan)
-        session.rollback()
-
-    with pytest.raises(SystemExit):  # --apply sin --yes no corre
-        script.main(["--apply"])
-    assert current() == before
-
-    with redirect_stdout(io.StringIO()):
-        script.main(["--apply", "--yes"])
-    pubs, artist_municipality = current()
-    assert pubs[rows["deducible"]] == "nechi"
-    assert pubs[rows["sin_deducir"]] is None  # no asume Caucasia
-    assert pubs[rows["ya_tiene"]] == "zaragoza"  # nunca pisa
-    assert artist_municipality == "taraza"
-
-
 # ─────────────────────────── migracion ───────────────────────────
 
 def test_migration_adds_checked_columns_and_is_reversible():
@@ -344,6 +234,46 @@ def test_migration_adds_checked_columns_and_is_reversible():
                     "SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = :t"),
                     {"t": table})}
                 assert columns == base
+    finally:
+        engine.dispose()
+        with admin_engine.begin() as conn:
+            conn.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
+        admin_engine.dispose()
+
+
+def test_migration_makes_municipality_required_and_is_reversible():
+    path = ROOT / "backend" / "alembic" / "versions" / "086989c85c1c_municipio_obligatorio.py"
+    spec = importlib.util.spec_from_file_location("migracion_municipio_obligatorio", path)
+    migration = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(migration)
+
+    direct_url = settings.database_url.replace("-pooler.", ".")
+    schema = f"test_mig_{uuid.uuid4().hex[:10]}"
+    admin_engine = create_engine(direct_url)
+    with admin_engine.begin() as conn:
+        conn.execute(text(f'CREATE SCHEMA "{schema}"'))
+    engine = create_engine(direct_url, connect_args={"options": f"-csearch_path={schema}"})
+
+    def nullable(conn):
+        return dict(conn.execute(text(
+            "SELECT table_name, is_nullable FROM information_schema.columns "
+            "WHERE table_schema = current_schema() AND column_name = 'municipality'")).all())
+    try:
+        with engine.begin() as conn:
+            for table in ("publications", "artists"):
+                conn.execute(text(f"CREATE TABLE {table} (id serial PRIMARY KEY, municipality varchar)"))
+                conn.execute(text(f"INSERT INTO {table} (municipality) VALUES ('caucasia')"))
+            with Operations.context(MigrationContext.configure(conn)):
+                migration.upgrade()
+            assert nullable(conn) == {"publications": "NO", "artists": "NO"}
+        for table in ("publications", "artists"):
+            with pytest.raises(IntegrityError):
+                with engine.begin() as conn:
+                    conn.execute(text(f"INSERT INTO {table} (municipality) VALUES (NULL)"))
+        with engine.begin() as conn:
+            with Operations.context(MigrationContext.configure(conn)):
+                migration.downgrade()
+            assert nullable(conn) == {"publications": "YES", "artists": "YES"}
     finally:
         engine.dispose()
         with admin_engine.begin() as conn:

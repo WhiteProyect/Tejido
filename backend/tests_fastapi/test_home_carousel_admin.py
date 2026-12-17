@@ -158,12 +158,12 @@ def rows(client, admin):
     tag = uuid.uuid4().hex[:6]
     pub = Publication(author_id=user_id, category_id=category_id, kind="HISTORIA", title=f"Carrusel {tag}", summary="Resumen",
                       content="Contenido", image="https://img.test/c.jpg", status="PUBLISHED", cultural_category="DANZA",
-                      created_at=now, updated_at=now)
+                      municipality="caucasia", created_at=now, updated_at=now)
     talent = TalentProfile(slug=f"carrusel-{tag}", name=f"Talento {tag}", category="DANZA", origin="caucasia", tagline="Frase",
                            cover_url="https://img.test/t.jpg", created_by=user_id, representative_user_id=user_id, status="PUBLISHED",
                            created_at=now, updated_at=now, published_at=now)
     money = Artist(user_id=user_id, name=f"Money {tag}", stage_name=f"Money {tag}", slug=f"money-{tag}", image="https://img.test/a.jpg",
-                   moneystack=True, created_at=now)
+                   moneystack=True, municipality="caucasia", created_at=now)
     tejido = Artist(user_id=user_id, name=f"Tejido {tag}", stage_name=f"Tejido {tag}", slug=f"tejido-{tag}", image="https://img.test/a.jpg",
                     moneystack=False, genre="Champeta", municipality="caucasia", created_at=now)
     session.add_all([pub, talent, money, tejido])

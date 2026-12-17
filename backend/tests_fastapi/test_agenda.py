@@ -190,7 +190,7 @@ def test_today_is_bogota_day(db, events, monkeypatch):
 def test_public_fields_and_image_fallback(db, events):
     full = events.add(start_date=at(days(4), 19), end_date=at(days(5)), tagline="Una frase", tags=["Río", "Fiesta"],
                       tradition_text="Cada noviembre", branch="CINE_AUDIOVISUAL", municipality="elbagre")
-    bare = events.add(image="degradado-viejo(red, blue)", branch="DANZA", municipality=None, location=" ")
+    bare = events.add(image="degradado-viejo(red, blue)", branch="DANZA", location=" ")
     no_category = events.add(image=None, branch=None)
     data = build(db)
     item = next(i for i in data["upcoming"] if i["id"] == full.id)
@@ -202,7 +202,7 @@ def test_public_fields_and_image_fallback(db, events):
     traditions = {i["id"]: i for i in data["traditions"]}
     assert set(traditions[bare.id]) == EVENT_KEYS
     assert "danza" in traditions[bare.id]["image"]  # portada de la categoria (el degradado viejo no vale)
-    assert traditions[bare.id]["municipality"] is None and traditions[bare.id]["location"] is None
+    assert traditions[bare.id]["municipality"] == "caucasia" and traditions[bare.id]["location"] is None
     assert traditions[no_category.id]["image"] is None and traditions[no_category.id]["cultural_category"] is None
 
     def walk(value):

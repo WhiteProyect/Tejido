@@ -193,9 +193,8 @@ class Publication(Base):
     # Categoria cultural (schemas/cultural_categories.py). Va en la publicacion, no se hereda
     # del autor. Nullable: no toda publicacion tiene una.
     cultural_category: Mapped[str | None] = mapped_column(String)
-    # Municipio (schemas/municipalities.py). Obligatorio al crear y editar (la API lo exige);
-    # nullable en la base mientras se rellenan las existentes (scripts/backfill_municipality.py).
-    municipality: Mapped[str | None] = mapped_column(String, index=True)
+    # Municipio (schemas/municipalities.py): uno de los 6 slugs, obligatorio.
+    municipality: Mapped[str] = mapped_column(String, nullable=False, index=True)
     # Eslogan (hasta 100 caracteres) y etiquetas (hasta 3 de 24): opcionales; hoy solo los muestra el
     # carrusel del inicio. Se validan en services/publications.py.
     tagline: Mapped[str | None] = mapped_column(String(100))
@@ -527,9 +526,8 @@ class Artist(Base):
     tiktok_url: Mapped[str | None] = mapped_column(String)
     featured: Mapped[bool] = mapped_column(default=False, nullable=False)
     active: Mapped[bool] = mapped_column(default=True, nullable=False, index=True)
-    # Municipio, como en las publicaciones (obligatorio en la API, nullable mientras se rellena).
-    # city queda como texto libre, sin tocar.
-    municipality: Mapped[str | None] = mapped_column(String, index=True)
+    # Municipio, como en las publicaciones (obligatorio). city queda como texto libre, sin tocar.
+    municipality: Mapped[str] = mapped_column(String, nullable=False, index=True)
     # Sello: Moneystack (true) o TEJIDO (false). Decide donde se muestra (#moneystack o #artistas, rama
     # Musica y municipio). El admin lo elige al crear; lo que crea el lider de Musica es siempre TEJIDO.
     moneystack: Mapped[bool] = mapped_column(default=True, server_default=text("true"), nullable=False)
