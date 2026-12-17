@@ -1,5 +1,7 @@
 # TEJIDO
 
+App - Caucasia (historia - cultura - turismo)
+
 Plataforma web de descubrimiento territorial para Caucasia y el Bajo Cauca (Antioquia). Integra historias, eventos, oportunidades y talento local, incluyendo el sello musical Moneystack y sus artistas.
 
 Identidad visual y filosofía de diseño: [docs/MANUAL_ESENCIA_TEJIDO.md](docs/MANUAL_ESENCIA_TEJIDO.md).
