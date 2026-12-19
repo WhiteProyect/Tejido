@@ -218,6 +218,7 @@ MUSICA, CINE_AUDIOVISUAL, DANZA, TEATRO, ARTES_VISUALES, LITERATURA, ARTESANIAS,
 
 | Archivo | Propósito |
 |---------|-----------|
+| `frontend/src/screens/lazyScreens.js` + `utils/route.js` + `components/ScreenBoundary.jsx` | Pantallas descargadas aparte (`React.lazy` + `preloadScreen`): una pantalla nueva se registra ahí, no con un import directo en `App.jsx`. `getRoute` (hash → pantalla) y el aviso si la descarga falla |
 | `frontend/src/components/HiloAssistant.jsx` | Asistente Hilo completo (lanzador + panel + chat) |
 | `frontend/src/components/PublicationCard.jsx` | Tarjeta horizontal de publicación |
 | `frontend/src/components/CategoryCoversGrid.jsx` | Grid de portadas de categorías culturales |

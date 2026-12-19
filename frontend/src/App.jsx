@@ -2,42 +2,23 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Footer from './components/Footer.jsx';
 import HiloAssistant from './components/HiloAssistant.jsx';
+import ScreenBoundary from './components/ScreenBoundary.jsx';
 import SiteHeader from './components/SiteHeader.jsx';
 import { VerifyEmailBanner } from './components/VerifyEmailNotice.jsx';
 import { branchBySlug, useCulturalBranches } from './utils/culturalBranches.js';
 import { clearMapReturn } from './utils/mapReturn.js';
 import { clearHistoryReturn } from './utils/historyReturn.js';
 import { navIndex } from './utils/navSections.js';
+import { getRoute } from './utils/route.js';
 import { useToast } from './context/ToastContext.jsx';
-import AcceptInviteScreen from './screens/AcceptInviteScreen.jsx';
-import { ResetPasswordScreen, VerifyEmailScreen } from './screens/AccountTokenScreens.jsx';
-import AdminDashboard from './screens/AdminDashboard.jsx';
-import AgendaScreen from './screens/AgendaScreen.jsx';
-import ArtistsScreen from './screens/ArtistsScreen.jsx';
-import CategoryScreen from './screens/CategoryScreen.jsx';
-import GestorDashboard from './screens/GestorDashboard.jsx';
-import ArtistScreen from './screens/ArtistScreen.jsx';
-import ArtistDashboard from './screens/ArtistDashboard.jsx';
-import ArtistMediaKit from './screens/ArtistMediaKit.jsx';
-import ExploreScreen from './screens/ExploreScreen.jsx';
-import GestorProfileScreen from './screens/GestorProfileScreen.jsx';
 import HomeScreen from './screens/HomeScreen.jsx';
-import MapScreen from './screens/MapScreen.jsx';
-import MunicipalitiesScreen from './screens/MunicipalitiesScreen.jsx';
-import MunicipalityScreen from './screens/MunicipalityScreen.jsx';
-import MoneystackScreen from './screens/MoneystackScreen.jsx';
-import LegalScreen from './screens/LegalScreen.jsx';
-import LoginScreen from './screens/LoginScreen.jsx';
-import NosotrosScreen from './screens/NosotrosScreen.jsx';
-import HistoryScreen from './screens/HistoryScreen.jsx';
 import NotFoundScreen from './screens/NotFoundScreen.jsx';
-import OpportunitiesScreen from './screens/OpportunitiesScreen.jsx';
-import ProfileScreen from './screens/ProfileScreen.jsx';
-import PublicationScreen from './screens/PublicationScreen.jsx';
-import SavedScreen from './screens/SavedScreen.jsx';
-import TalentPreviewScreen from './screens/TalentPreviewScreen.jsx';
-import TalentProfileScreen from './screens/TalentProfileScreen.jsx';
-import TalentScreen from './screens/TalentScreen.jsx';
+import {
+  AcceptInviteScreen, AdminDashboard, AgendaScreen, ArtistDashboard, ArtistMediaKit, ArtistScreen, ArtistsScreen, CategoryScreen,
+  ExploreScreen, GestorDashboard, GestorProfileScreen, HistoryScreen, LegalScreen, LoginScreen, MapScreen, MoneystackScreen,
+  MunicipalitiesScreen, MunicipalityScreen, NosotrosScreen, OpportunitiesScreen, ProfileScreen, PublicationScreen,
+  ResetPasswordScreen, SavedScreen, TalentPreviewScreen, TalentProfileScreen, TalentScreen, VerifyEmailScreen, preloadScreen,
+} from './screens/lazyScreens.js';
 
 async function getJson(url) {
   const response = await fetch(url);
@@ -48,119 +29,6 @@ async function getJson(url) {
 // true tras la primera navegacion dentro de la app: "Volver" puede usar history.back(); un
 // enlace compartido abierto en una pestana nueva no tiene a donde volver y va a Explorar.
 let hasNavigated = false;
-
-function getRoute() {
-  const path = window.location.pathname;
-  const hash = window.location.hash.replace('#', '') || '';
-
-  if (path.startsWith('/artistas/')) {
-    const slug = path.split('/artistas/')[1]?.split('/')[0];
-    const rest = path.split('/artistas/')[1] || '';
-    if (rest.includes('/media-kit')) return { screen: 'media-kit', slug };
-    if (rest.includes('/dashboard')) return { screen: 'dashboard', slug };
-    return { screen: 'artist', slug };
-  }
-
-  if (hash.startsWith('artista/')) {
-    const slug = hash.split('/')[1];
-    if (hash.includes('/media-kit')) return { screen: 'media-kit', slug };
-    if (hash.includes('/dashboard')) return { screen: 'dashboard', slug };
-    return { screen: 'artist', slug };
-  }
-
-  // Pantalla de un municipio: #municipio/<slug> (slugs en utils/municipalities.js; uno invalido
-  // lo manda la pantalla a #municipios). El hub es #municipios (cae en el caso general).
-  if (hash.startsWith('municipio/')) {
-    return { screen: 'municipio', slug: hash.slice('municipio/'.length) };
-  }
-
-  // Historia del Bajo Cauca con capitulo: #historia/<capitulo> (#historia sola cae en el caso general). No es
-  // una pestaña del header (navSections.js no la conoce: ninguna queda marcada).
-  if (hash.startsWith('historia/')) {
-    return { screen: 'historia', slug: hash.slice('historia/'.length) };
-  }
-
-  // Categoria cultural: #categoria/<slug> (ramas activas, utils/culturalBranches.js).
-  if (hash.startsWith('categoria/')) {
-    return { screen: 'categoria', slug: hash.slice('categoria/'.length) };
-  }
-
-  // Dashboard de gestor con pestana: #gestor-dashboard/<mis-publicaciones|mi-categoria>.
-  if (hash.startsWith('gestor-dashboard/')) {
-    return { screen: 'gestor-dashboard', slug: hash.slice('gestor-dashboard/'.length) };
-  }
-
-  // Perfil publico de un gestor (lider o participante): #gestor/<slug>.
-  if (hash.startsWith('gestor/')) {
-    return { screen: 'gestor', slug: hash.slice('gestor/'.length) };
-  }
-
-  // Pagina de una publicacion (enlaces compartidos y "Ver detalles"): #publicacion/<id>.
-  if (hash.startsWith('publicacion/')) {
-    return { screen: 'publicacion', slug: hash.slice('publicacion/'.length) };
-  }
-
-  // Dashboard de admin con pestana: #admin-dashboard/<seccion> (la seccion viaja en `slug`).
-  if (hash.startsWith('admin-dashboard/')) {
-    return { screen: 'admin-dashboard', slug: hash.slice('admin-dashboard/'.length) };
-  }
-
-  // Talento contratable: #talento/<slug> (perfil) y #talento?cat=...&mun=...&q=...&disp=1 (listado
-  // con filtros; TalentScreen los lee del hash).
-  if (hash.startsWith('talento/')) {
-    return { screen: 'talento-perfil', slug: hash.slice('talento/'.length) };
-  }
-  if (hash.startsWith('talento?')) {
-    return { screen: 'talento', slug: null };
-  }
-  // Vista previa de un talento sin publicar (admin o lider de su rama): #talento-vista-previa/<id>.
-  if (hash.startsWith('talento-vista-previa/')) {
-    return { screen: 'talento-vista-previa', slug: hash.slice('talento-vista-previa/'.length) };
-  }
-
-  // Artistas de TEJIDO con filtros: #artistas?mun=...&genero=...&q=... (ArtistsScreen los lee del hash).
-  if (hash.startsWith('artistas?')) {
-    return { screen: 'artistas', slug: null };
-  }
-
-  // Agenda con filtros: #agenda?mun=...&cat=...&anteriores=1 (AgendaScreen los lee del hash).
-  if (hash.startsWith('agenda?')) {
-    return { screen: 'agenda', slug: null };
-  }
-
-  // Explorar con búsqueda y filtros: #explorar?q=...&kind=...&mun=...&cat=... (ExploreScreen).
-  if (hash.startsWith('explorar?')) {
-    return { screen: 'explorar', slug: null };
-  }
-
-  // Mapa vivo con deep link: #mapa?evento=<id> o #mapa?municipio=<slug> (MapScreen lo lee del hash).
-  if (hash.startsWith('mapa?')) {
-    return { screen: 'mapa', slug: null };
-  }
-
-  // Oportunidades con filtros: #oportunidades?mun=...&tipo=...&cat=...&pronto=1 (OpportunitiesScreen).
-  if (hash.startsWith('oportunidades?')) {
-    return { screen: 'oportunidades', slug: null };
-  }
-
-  // Enlaces de los correos de cuenta: #verificar?token=... y #restablecer?token=... (la pantalla
-  // lee el token del hash y lo quita de la URL).
-  if (hash.startsWith('verificar')) return { screen: 'verificar', slug: null };
-  if (hash.startsWith('restablecer')) return { screen: 'restablecer', slug: null };
-
-  // Link de invitacion de cuenta: #invitacion/<token> (el token viaja en `slug`).
-  if (hash.startsWith('invitacion/')) {
-    return { screen: 'invitacion', slug: hash.slice('invitacion/'.length) };
-  }
-
-  // La pantalla publica Colaborar se retiro (2026-09-22): los enlaces viejos van a Nosotros.
-  if (hash === 'colaborador') {
-    window.history.replaceState(null, '', '#nosotros');
-    return { screen: 'nosotros', slug: null };
-  }
-
-  return { screen: hash || 'inicio', slug: null };
-}
 
 const isArtistScreen = (screen) => screen === 'artist' || screen === 'media-kit' || screen === 'dashboard';
 // El hub (#municipios) y el municipio (#municipio/<slug>) comparten la clave de la transicion (ver
@@ -183,6 +51,9 @@ const PAGE = {
       ? { opacity: 0, x: dir * -40, transition: { duration: 0.15, ease: 'easeIn' } }
       : { opacity: 0, y: -12, transition: { duration: 0.25, ease: 'easeInOut' } }),
 };
+
+// Las que mas se abren desde el inicio: se descargan en el tiempo libre del navegador.
+const LIKELY_SCREENS = ['explorar', 'municipios', 'mapa', 'agenda', 'oportunidades', 'talento', 'artistas', 'nosotros', 'moneystack', 'publicacion', 'categoria', 'historia', 'login'];
 
 export default function App() {
   const { showToast } = useToast();
@@ -216,6 +87,8 @@ export default function App() {
       lastUrl.current = url;
       hasNavigated = true;
       const next = getRoute();
+      // La descarga empieza con el clic: aprovecha lo que tarda en salir la pantalla anterior.
+      preloadScreen(next.screen);
       const prev = routeRef.current;
       routeRef.current = next;
       // La vuelta al mapa del inicio solo vale desde un municipio (ver utils/mapReturn.js).
@@ -252,6 +125,26 @@ export default function App() {
     return () => {
       window.removeEventListener('hashchange', handleChange);
       window.removeEventListener('popstate', handleChange);
+    };
+  }, []);
+
+  // Precarga para que el cambio de pantalla no espere la descarga: el destino de cualquier enlace interno al
+  // apuntarlo, tocarlo o enfocarlo, y las mas probables cuando la pagina ya cargo y el navegador esta libre.
+  useEffect(() => {
+    const handlePoint = (event) => {
+      const link = event.target.closest?.('a[href^="#"]');
+      if (link) preloadScreen(getRoute(link.getAttribute('href')).screen);
+    };
+    document.addEventListener('pointerover', handlePoint);
+    document.addEventListener('focusin', handlePoint);
+    const idle = window.requestIdleCallback || ((run) => setTimeout(run, 1));
+    const preloadLikely = () => idle(() => LIKELY_SCREENS.forEach(preloadScreen));
+    if (document.readyState === 'complete') preloadLikely();
+    else window.addEventListener('load', preloadLikely, { once: true });
+    return () => {
+      document.removeEventListener('pointerover', handlePoint);
+      document.removeEventListener('focusin', handlePoint);
+      window.removeEventListener('load', preloadLikely);
     };
   }, []);
 
@@ -452,7 +345,7 @@ export default function App() {
               }}
             >
               <motion.div key={screenKey} custom={pageCustom} variants={PAGE} initial="enter" animate="center" exit="exit">
-                {content}
+                <ScreenBoundary>{content}</ScreenBoundary>
               </motion.div>
             </AnimatePresence>
           </main>
@@ -461,7 +354,7 @@ export default function App() {
           {route.screen !== 'inicio' && !isLoginRoute && <HiloAssistant publications={publications} screen={route.screen} />}
         </>
       )}
-      {isArtistRoute && content}
+      {isArtistRoute && <ScreenBoundary key={route.screen}>{content}</ScreenBoundary>}
     </>
   );
 }
