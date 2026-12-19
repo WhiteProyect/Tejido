@@ -196,6 +196,7 @@ export default function App() {
   // Subir al principio cuando termine de salir la pantalla anterior (ver onExitComplete).
   const pendingScroll = useRef(false);
   const [publications, setPublications] = useState([]);
+  const publicationsRequested = useRef(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [user, setUser] = useState(null);
@@ -248,10 +249,6 @@ export default function App() {
         .finally(() => setAuthReady(true));
     }
 
-    getJson('/api/publications')
-      .then(setPublications)
-      .catch((loadError) => setError(loadError.message))
-      .finally(() => setLoading(false));
     return () => {
       window.removeEventListener('hashchange', handleChange);
       window.removeEventListener('popstate', handleChange);
@@ -312,6 +309,16 @@ export default function App() {
   // (traen su propio "Volver al inicio").
   const isLoginRoute = route.screen === 'login' || route.screen === 'invitacion';
 
+  // Las publicaciones se piden una vez. Si se entra por una pantalla enfocada, que no las usa, el pedido
+  // espera hasta salir de ella.
+  useEffect(() => {
+    if (isLoginRoute || publicationsRequested.current) return;
+    publicationsRequested.current = true;
+    getJson('/api/publications')
+      .then(setPublications)
+      .catch((loadError) => setError(loadError.message))
+      .finally(() => setLoading(false));
+  }, [isLoginRoute]);
 
   let content;
   switch (route.screen) {
