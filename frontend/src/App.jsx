@@ -10,6 +10,8 @@ import { clearMapReturn } from './utils/mapReturn.js';
 import { clearHistoryReturn } from './utils/historyReturn.js';
 import { navIndex } from './utils/navSections.js';
 import { getRoute } from './utils/route.js';
+import { apiRequest } from './utils/api.js';
+import { onPublicationSaved } from './utils/savedPublications.js';
 import { useToast } from './context/ToastContext.jsx';
 import HomeScreen from './screens/HomeScreen.jsx';
 import NotFoundScreen from './screens/NotFoundScreen.jsx';
@@ -19,12 +21,6 @@ import {
   MunicipalitiesScreen, MunicipalityScreen, NosotrosScreen, OpportunitiesScreen, ProfileScreen, PublicationScreen,
   ResetPasswordScreen, SavedScreen, TalentPreviewScreen, TalentProfileScreen, TalentScreen, VerifyEmailScreen, preloadScreen,
 } from './screens/lazyScreens.js';
-
-async function getJson(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error('No fue posible cargar los contenidos');
-  return response.json();
-}
 
 // true tras la primera navegacion dentro de la app: "Volver" puede usar history.back(); un
 // enlace compartido abierto en una pestana nueva no tiene a donde volver y va a Explorar.
@@ -67,7 +63,8 @@ export default function App() {
   // Subir al principio cuando termine de salir la pantalla anterior (ver onExitComplete).
   const pendingScroll = useRef(false);
   const [publications, setPublications] = useState([]);
-  const publicationsRequested = useRef(false);
+  // Sesion (token) con la que se pidieron; null = aun no se piden.
+  const publicationsSession = useRef(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [user, setUser] = useState(null);
@@ -202,16 +199,23 @@ export default function App() {
   // (traen su propio "Volver al inicio").
   const isLoginRoute = route.screen === 'login' || route.screen === 'invitacion';
 
-  // Las publicaciones se piden una vez. Si se entra por una pantalla enfocada, que no las usa, el pedido
+  // Las publicaciones se piden una vez por sesion (`favorite` es de cada usuario): al entrar o salir se
+  // releen sin ocultar las que ya se ven. Si se entra por una pantalla enfocada, que no las usa, el pedido
   // espera hasta salir de ella.
   useEffect(() => {
-    if (isLoginRoute || publicationsRequested.current) return;
-    publicationsRequested.current = true;
-    getJson('/api/publications')
-      .then(setPublications)
-      .catch((loadError) => setError(loadError.message))
-      .finally(() => setLoading(false));
-  }, [isLoginRoute]);
+    const session = localStorage.getItem('tejido_token') || '';
+    if (isLoginRoute || publicationsSession.current === session) return;
+    publicationsSession.current = session;
+    const isCurrent = () => publicationsSession.current === session;
+    apiRequest('/api/publications')
+      .then((list) => { if (isCurrent()) { setPublications(list); setError(''); } })
+      .catch(() => { if (loading && isCurrent()) setError('No fue posible cargar los contenidos'); })
+      .finally(() => { if (isCurrent()) setLoading(false); });
+  }, [isLoginRoute, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => onPublicationSaved(({ id, favorite }) => {
+    setPublications((list) => list.map((item) => (item.id === id ? { ...item, favorite } : item)));
+  }), []);
 
   let content;
   switch (route.screen) {

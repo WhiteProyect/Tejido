@@ -15,6 +15,7 @@ import {
   EMPTY_OPPORTUNITY_FILTERS, opportunitiesUrl, opportunityHash, parseOpportunityFilters, sameOpportunityFilters,
 } from '../utils/opportunities.js';
 import Reveal from '../components/Reveal.jsx';
+import { notifyPublicationSaved } from '../utils/savedPublications.js';
 
 // Oportunidades (#oportunidades): convocatorias, talleres, audiciones, concursos y cursos de los seis
 // municipios (GET /api/opportunities; los tipos, de GET /api/opportunity-types). Bloques: 1 · Abiertas
@@ -117,6 +118,7 @@ export default function OpportunitiesScreen({ user }) {
     try {
       await apiRequest(`/api/publications/${item.id}/favorite`, { method: next ? 'POST' : 'DELETE' });
       setSaved((current) => { const copy = new Set(current); if (next) copy.add(item.id); else copy.delete(item.id); return copy; });
+      notifyPublicationSaved(item.id, next);
       showToast(next
         ? { tone: 'menta', eyebrow: 'Oportunidad guardada', title: 'Está en tus guardadas', text: item.end_date ? 'Te avisaremos antes del cierre.' : 'Encuéntrala en Guardadas.' }
         : { tone: 'menta', title: 'Quitada de tus guardadas' });

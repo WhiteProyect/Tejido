@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from './Icon.jsx';
 import ShareMenu, { ICON_BUTTON, LABELED_BUTTON } from './ShareMenu.jsx';
 import { UNVERIFIED_TEXT, notifyUnverified } from './VerifyEmailNotice.jsx';
@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { hiloReaction } from '../utils/hiloBus.js';
 import { recordInterest } from '../utils/interests.js';
 import { hasReacted, toggleReaction } from '../utils/reactions.js';
+import { notifyPublicationSaved } from '../utils/savedPublications.js';
 
 // Guardar y compartir una publicacion: la misma logica en la tarjeta (PublicationCard) y en su
 // pagina (PublicationScreen).
@@ -26,6 +27,8 @@ export default function PublicationActions({ publication, user, returnTo = 'expl
   const { showToast } = useToast();
   const [points, setPoints] = useState(false);
   const [favorite, setFavorite] = useState(!!publication.favorite);
+  // La lista se relee al entrar o salir con la tarjeta ya en pantalla.
+  useEffect(() => { setFavorite(!!publication.favorite); }, [publication.favorite]);
   const [favoriteBusy, setFavoriteBusy] = useState(false);
   // "Me interesa": reacción rápida local (aún no hay endpoint de reacciones).
   const [reacted, setReacted] = useState(() => hasReacted(publication.id));
@@ -85,6 +88,7 @@ export default function PublicationActions({ publication, user, returnTo = 'expl
         ? { tone: 'menta', eyebrow: 'Hilo guardado', title: 'Sumaste este hilo a tu ruta', text: 'Ya puedes verlo en tus guardados.' }
         : { tone: 'menta', title: 'Hilo quitado de tu ruta' });
       hiloReaction(next ? 'favorite' : 'unfavorite', { publicationId: publication.id });
+      notifyPublicationSaved(publication.id, next);
       if (next) recordInterest(publication);
       onFavoriteChange?.(next);
     } catch {

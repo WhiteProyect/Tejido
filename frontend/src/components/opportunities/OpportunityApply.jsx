@@ -7,6 +7,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { apiRequest } from '../../utils/api.js';
 import { appliedAt, formatAppliedDate, isApplied, markApplied } from '../../utils/applications.js';
 import { isClosed } from '../../utils/opportunities.js';
+import { notifyPublicationSaved } from '../../utils/savedPublications.js';
 
 // Postulacion fase 1 en el detalle de una OPORTUNIDAD (#publicacion/<id>), bloque inferior:
 // - Sin sesion: "Postularme a esta oportunidad" y "Guardar" abren el aviso (AuthDialog) y, tras entrar,
@@ -81,6 +82,7 @@ export default function OpportunityApply({ publication, user }) {
     try {
       await apiRequest(`/api/publications/${publication.id}/favorite`, { method: next ? 'POST' : 'DELETE' });
       setSaved(next);
+      notifyPublicationSaved(publication.id, next);
       return true;
     } catch (error) {
       if (error.code === 'EMAIL_NOT_VERIFIED') {
