@@ -120,14 +120,16 @@ void main() {
 }
 `;
 
-const Threads = ({ color = [1, 1, 1], amplitude = 1, distance = 0, enableMouseInteraction = false, speed = 1, ...rest }) => {
+// maxFps (optional, 0 = every frame): skips frames above that rate. iTime follows the real clock, so the
+// animation keeps its speed.
+const Threads = ({ color = [1, 1, 1], amplitude = 1, distance = 0, enableMouseInteraction = false, speed = 1, maxFps = 0, ...rest }) => {
   const containerRef = useRef(null);
   const animationFrameId = useRef(0);
 
   // Keep the latest props in a ref so updating them mutates the live shader
   // uniforms instead of tearing down and rebuilding the whole WebGL context.
-  const propsRef = useRef({ color, amplitude, distance, enableMouseInteraction, speed });
-  propsRef.current = { color, amplitude, distance, enableMouseInteraction, speed };
+  const propsRef = useRef({ color, amplitude, distance, enableMouseInteraction, speed, maxFps });
+  propsRef.current = { color, amplitude, distance, enableMouseInteraction, speed, maxFps };
 
   useEffect(() => {
     const container = containerRef.current;
@@ -163,6 +165,7 @@ const Threads = ({ color = [1, 1, 1], amplitude = 1, distance = 0, enableMouseIn
     // resolution to keep large / high-DPI screens smooth; the effect is soft
     // enough that the downscale is imperceptible.
     const MAX_RENDER_DIM = 1920;
+    let lastRender = -Infinity;
     function resize() {
       const { clientWidth, clientHeight } = container;
       const baseDpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -173,6 +176,8 @@ const Threads = ({ color = [1, 1, 1], amplitude = 1, distance = 0, enableMouseIn
       program.uniforms.iResolution.value.r = gl.canvas.width;
       program.uniforms.iResolution.value.g = gl.canvas.height;
       program.uniforms.iResolution.value.b = gl.canvas.width / gl.canvas.height;
+      // Resizing clears the canvas: the next frame must not be skipped.
+      lastRender = -Infinity;
     }
 
     const resizeObserver = new ResizeObserver(resize);
@@ -210,7 +215,10 @@ const Threads = ({ color = [1, 1, 1], amplitude = 1, distance = 0, enableMouseIn
       animationFrameId.current = requestAnimationFrame(update);
       if (!isVisible || document.hidden) return;
 
-      const { color, amplitude, distance, enableMouseInteraction, speed } = propsRef.current;
+      const { color, amplitude, distance, enableMouseInteraction, speed, maxFps } = propsRef.current;
+      // 1 ms of slack: rAF timestamps jitter and a frame right on time would be skipped.
+      if (maxFps && t - lastRender < 1000 / maxFps - 1) return;
+      lastRender = t;
 
       program.uniforms.uColor.value.set(...color);
       program.uniforms.uAmplitude.value = amplitude;

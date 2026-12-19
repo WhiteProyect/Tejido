@@ -6,7 +6,9 @@ import ThreadsBackdrop from './ThreadsBackdrop.jsx';
 // Va como primer hijo de la raiz de la pantalla, que debe ser `relative isolate`: la capa ocupa toda la pantalla
 // detras del contenido (-z-10) y el lienzo, del alto de la ventana, queda pegado arriba mientras se recorre.
 // Con movimiento reducido o sin WebGL no se monta (queda el fondo crema solido de la pagina, uno solo). Un solo
-// lienzo por pantalla: Threads lo libera (loseContext) al desmontarse.
+// lienzo por pantalla: Threads lo libera (loseContext) al desmontarse. A 30 fps como maximo: con speed 0.2 no se nota.
+// En escritorio va a resolucion completa: el grosor de los hilos se mide en pixeles del lienzo, y a media resolucion
+// escalada x2 salen el doble de gruesos (o punteados, si se compensa el grosor).
 const COLORS = {
   verde: [0.153, 0.404, 0.286], // #276749
   naranja: [0.722, 0.314, 0.169], // #b8502b
@@ -23,7 +25,7 @@ export default function ScreenBackdrop({ color = 'celeste' }) {
             son difusos y no se nota. Opacidad 0.3 (0.22 en movil): tenue, no estorba la lectura. */}
         <div className="absolute inset-0 max768:h-1/2 max768:w-1/2 max768:origin-top-left max768:scale-200">
           <ThreadsBackdrop className="absolute inset-0 opacity-30 max768:opacity-[.22]" amplitude={3.7} distance={0.4} enableMouseInteraction={false}
-            speed={0.2} color={COLORS[color] || COLORS.celeste} />
+            speed={0.2} maxFps={30} color={COLORS[color] || COLORS.celeste} />
         </div>
       </div>
     </div>
