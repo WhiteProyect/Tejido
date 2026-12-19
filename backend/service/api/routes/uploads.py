@@ -3,7 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from backend.service.api.deps import get_current_user, require_login
+from backend.service.api.deps import get_current_user_for_write, require_login
 from backend.service.core.rate_limit import allow_upload_signature
 from backend.service.db.session import get_db
 from backend.service.errors import AppError
@@ -61,7 +61,7 @@ def _folder(db: Session, payload: UploadSignInput, user: dict) -> str:
 
 
 @router.post("/sign")
-def sign_upload(payload: UploadSignInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def sign_upload(payload: UploadSignInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_login(user, "Inicia sesión para subir imágenes")
     if user["role"] not in SCOPE_ROLES[payload.scope]:
         raise AppError(403, "FORBIDDEN", "No puedes subir imágenes aquí")

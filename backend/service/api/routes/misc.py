@@ -7,7 +7,7 @@ from pydantic import BaseModel, field_validator
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from backend.service.api.deps import get_current_user, require_login
+from backend.service.api.deps import get_current_user_for_write, require_login
 from backend.service.core.rate_limit import allow_suggestion
 from backend.service.db.session import engine, get_db
 from backend.service.errors import AppError
@@ -66,8 +66,8 @@ def _cover_editor(db: Session, user: Optional[dict], key: str) -> CulturalBranch
 # La portada vive en cultural_branches.image_url. Escribir responde {clave: url} de las ramas con imagen y
 # sin cache: quien edita ve el cambio al instante.
 @router.put("/api/cultural-categories/{key}/cover")
-def put_cultural_category_cover(key: str, payload: CoverInput, response: Response, user: Optional[dict] = Depends(get_current_user),
-                                db: Session = Depends(get_db)):
+def put_cultural_category_cover(key: str, payload: CoverInput, response: Response, user: Optional[dict] = Depends(get_current_user_for_write),
+                                db: Session = Depends(get_db, scope="function")):
     branch = _cover_editor(db, user, key)
     branch.image_url = payload.image_url
     branch.updated_at = datetime.now(timezone.utc)
@@ -77,8 +77,8 @@ def put_cultural_category_cover(key: str, payload: CoverInput, response: Respons
 
 
 @router.delete("/api/cultural-categories/{key}/cover")
-def delete_cultural_category_cover(key: str, response: Response, user: Optional[dict] = Depends(get_current_user),
-                                   db: Session = Depends(get_db)):
+def delete_cultural_category_cover(key: str, response: Response, user: Optional[dict] = Depends(get_current_user_for_write),
+                                   db: Session = Depends(get_db, scope="function")):
     """Vuelve a la portada estatica (idempotente)."""
     branch = _cover_editor(db, user, key)
     branch.image_url = None
@@ -99,7 +99,7 @@ class SuggestionInput(BaseModel):
 
 @router.post("/api/suggestions", status_code=201)
 def create_suggestion(payload: SuggestionInput, request: Request, background_tasks: BackgroundTasks,
-                      user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                      user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     client_ip = request.client.host if request.client else "unknown"
     if not allow_suggestion(client_ip):
         raise AppError(429, "RATE_LIMITED", "Enviaste varios mensajes seguidos. Inténtalo de nuevo en unos minutos.")

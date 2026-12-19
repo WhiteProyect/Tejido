@@ -4,7 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Header, Request
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from backend.service.api.deps import get_current_user, require_login, require_roles
+from backend.service.api.deps import get_current_user, get_current_user_for_write, require_login, require_roles
 from backend.service.core.rate_limit import (
     allow_password_reset, allow_verification_resend, is_login_locked, is_signup_locked, register_login_failure,
     register_signup_attempt,
@@ -39,7 +39,7 @@ class AcceptInviteInput(BaseModel):
 
 
 @router.post("/api/auth/login")
-def login(payload: LoginInput, request: Request, db: Session = Depends(get_db)):
+def login(payload: LoginInput, request: Request, db: Session = Depends(get_db, scope="function")):
     email = str(payload.email or "").strip().lower()
     client_ip = request.client.host if request.client else "unknown"
 
@@ -55,7 +55,7 @@ def login(payload: LoginInput, request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("/api/auth/signup")
-def signup(payload: SignupInput, request: Request, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+def signup(payload: SignupInput, request: Request, background_tasks: BackgroundTasks, db: Session = Depends(get_db, scope="function")):
     """Publico: crea una cuenta CIUDADANO activa, con el correo SIN verificar, y deja la sesion
     abierta (mismo shape de respuesta que /api/auth/login). El correo de verificacion sale en
     segundo plano: si falla, el registro no falla (se loguea)."""
@@ -75,7 +75,7 @@ def signup(payload: SignupInput, request: Request, background_tasks: BackgroundT
 
 
 @router.post("/api/auth/verify-email")
-def verify_email(payload: TokenInput, db: Session = Depends(get_db)):
+def verify_email(payload: TokenInput, db: Session = Depends(get_db, scope="function")):
     """Publico: marca el correo como verificado con el enlace del correo (idempotente)."""
     already = accounts.verify_email(db, payload.token)
     return {"ok": True, "already_verified": already,
@@ -83,8 +83,8 @@ def verify_email(payload: TokenInput, db: Session = Depends(get_db)):
 
 
 @router.post("/api/auth/resend-verification")
-def resend_verification(background_tasks: BackgroundTasks, user: Optional[dict] = Depends(get_current_user),
-                        db: Session = Depends(get_db)):
+def resend_verification(background_tasks: BackgroundTasks, user: Optional[dict] = Depends(get_current_user_for_write),
+                        db: Session = Depends(get_db, scope="function")):
     """Con sesion: reenvia el correo de verificacion (1 por minuto y 5 por hora)."""
     require_login(user, "Inicia sesión para pedir el correo de verificación")
     if user["email_verified"]:
@@ -108,7 +108,7 @@ FORGOT_MESSAGE = "Si hay una cuenta con ese correo, te enviamos un enlace para r
 
 @router.post("/api/auth/forgot-password")
 def forgot_password(payload: EmailInput, request: Request, background_tasks: BackgroundTasks,
-                    db: Session = Depends(get_db)):
+                    db: Session = Depends(get_db, scope="function")):
     """Publico: SIEMPRE el mismo mensaje, exista o no la cuenta (no revela cuales existen)."""
     try:
         email = normalize_email(payload.email)
@@ -126,7 +126,7 @@ def forgot_password(payload: EmailInput, request: Request, background_tasks: Bac
 
 
 @router.post("/api/auth/reset-password")
-def reset_password(payload: ResetPasswordInput, db: Session = Depends(get_db)):
+def reset_password(payload: ResetPasswordInput, db: Session = Depends(get_db, scope="function")):
     """Publico: nueva contrasena con el enlace del correo. Cierra todas las sesiones anteriores y no
     abre una nueva: despues se inicia sesion como siempre."""
     accounts.reset_password(db, payload.token, payload.password)
@@ -134,7 +134,7 @@ def reset_password(payload: ResetPasswordInput, db: Session = Depends(get_db)):
 
 
 @router.post("/api/auth/accept-invite")
-def accept_invite_route(payload: AcceptInviteInput, db: Session = Depends(get_db)):
+def accept_invite_route(payload: AcceptInviteInput, db: Session = Depends(get_db, scope="function")):
     """Publico: define la contrasena desde el link de invitacion y deja la sesion abierta
     (mismo shape de respuesta que /api/auth/login)."""
     token, user = accept_invite(db, payload.token, payload.password)
@@ -142,7 +142,7 @@ def accept_invite_route(payload: AcceptInviteInput, db: Session = Depends(get_db
 
 
 @router.post("/api/auth/logout")
-def logout(authorization: Optional[str] = Header(default=None), db: Session = Depends(get_db)):
+def logout(authorization: Optional[str] = Header(default=None), db: Session = Depends(get_db, scope="function")):
     token = authorization[7:] if authorization and authorization.startswith("Bearer ") else ""
     logout_user(db, token)
     return {"ok": True}
@@ -156,8 +156,8 @@ def me(user: Optional[dict] = Depends(get_current_user), db: Session = Depends(g
 
 
 @router.patch("/api/me")
-def update_me(payload: UserSelfUpdateInput, user: Optional[dict] = Depends(get_current_user),
-              db: Session = Depends(get_db)):
+def update_me(payload: UserSelfUpdateInput, user: Optional[dict] = Depends(get_current_user_for_write),
+              db: Session = Depends(get_db, scope="function")):
     """El usuario autenticado edita su nombre (o nombre y apellido), municipio y foto. Siempre sobre
     su propia fila (user["id"] de la sesion); el body no puede elegir otro usuario ni tocar email,
     rol ni la verificacion. Devuelve el mismo shape que GET /api/me."""
@@ -201,8 +201,8 @@ def my_category(user: Optional[dict] = Depends(get_current_user), db: Session = 
 
 
 @router.patch("/api/me/organization")
-def update_organization(payload: OrganizationSelfUpdateInput, user: Optional[dict] = Depends(get_current_user),
-                        db: Session = Depends(get_db)):
+def update_organization(payload: OrganizationSelfUpdateInput, user: Optional[dict] = Depends(get_current_user_for_write),
+                        db: Session = Depends(get_db, scope="function")):
     """El gestor edita nombre, biografia, foto y contacto de su organizacion. Rama y estado
     son del admin y se ignoran si llegan en el body."""
     require_roles(user, ("GESTOR",), GESTOR_ONLY)

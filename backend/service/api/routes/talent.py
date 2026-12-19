@@ -11,7 +11,7 @@ from typing import Optional
 from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.orm import Session
 
-from backend.service.api.deps import get_current_user
+from backend.service.api.deps import get_current_user, get_current_user_for_write
 from backend.service.db.session import get_db
 from backend.service.schemas.talent import (
     AvailabilityInput, EndorsementsInput, MediaListInput, MilestonesInput, ServicesInput, SpecsInput, TalentCreateInput,
@@ -43,14 +43,14 @@ def manage_detail(talent_id: int, user: Optional[dict] = Depends(get_current_use
 
 
 @router.post("", status_code=201)
-def create_talent(payload: TalentCreateInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_talent(payload: TalentCreateInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     profile = svc.create(db, user, payload)
     return {"id": profile.id, "slug": profile.slug}
 
 
 @router.patch("/{talent_id}")
 def update_talent(talent_id: int, payload: TalentUpdateInput, background_tasks: BackgroundTasks,
-                  user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                  user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     profile, to_review = svc.update(db, user, talent_id, payload)
     result = svc.manage_detail(db, user, talent_id)
     if to_review:
@@ -71,49 +71,49 @@ def _put_list(key: str, talent_id: int, items: list, background_tasks: Backgroun
 
 @router.put("/{talent_id}/services")
 def put_services(talent_id: int, payload: ServicesInput, background_tasks: BackgroundTasks,
-                 user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                 user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     return _put_list("services", talent_id, payload.items, background_tasks, user, db)
 
 
 @router.put("/{talent_id}/specs")
 def put_specs(talent_id: int, payload: SpecsInput, background_tasks: BackgroundTasks,
-              user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+              user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     return _put_list("specs", talent_id, payload.items, background_tasks, user, db)
 
 
 @router.put("/{talent_id}/media")
 def put_media(talent_id: int, payload: MediaListInput, background_tasks: BackgroundTasks,
-              user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+              user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     return _put_list("media", talent_id, payload.items, background_tasks, user, db)
 
 
 @router.put("/{talent_id}/milestones")
 def put_milestones(talent_id: int, payload: MilestonesInput, background_tasks: BackgroundTasks,
-                   user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                   user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     return _put_list("milestones", talent_id, payload.items, background_tasks, user, db)
 
 
 @router.put("/{talent_id}/endorsements")
 def put_endorsements(talent_id: int, payload: EndorsementsInput, background_tasks: BackgroundTasks,
-                     user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                     user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     return _put_list("endorsements", talent_id, payload.items, background_tasks, user, db)
 
 
 @router.put("/{talent_id}/venues")
 def put_venues(talent_id: int, payload: VenuesInput, background_tasks: BackgroundTasks,
-               user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+               user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     return _put_list("venues", talent_id, payload.items, background_tasks, user, db)
 
 
 @router.put("/{talent_id}/availability")
-def put_availability(talent_id: int, payload: AvailabilityInput, user: Optional[dict] = Depends(get_current_user),
-                     db: Session = Depends(get_db)):
+def put_availability(talent_id: int, payload: AvailabilityInput, user: Optional[dict] = Depends(get_current_user_for_write),
+                     db: Session = Depends(get_db, scope="function")):
     return {"days": svc.replace_availability(db, user, talent_id, payload)}
 
 
 @router.post("/{talent_id}/submit")
-def submit_talent(talent_id: int, background_tasks: BackgroundTasks, user: Optional[dict] = Depends(get_current_user),
-                  db: Session = Depends(get_db)):
+def submit_talent(talent_id: int, background_tasks: BackgroundTasks, user: Optional[dict] = Depends(get_current_user_for_write),
+                  db: Session = Depends(get_db, scope="function")):
     profile = svc.submit(db, user, talent_id)
     db.commit()
     _notify_review(db, background_tasks, profile, user)
@@ -122,7 +122,7 @@ def submit_talent(talent_id: int, background_tasks: BackgroundTasks, user: Optio
 
 @router.patch("/{talent_id}/status")
 def moderate_talent(talent_id: int, payload: TalentStatusInput, background_tasks: BackgroundTasks,
-                    user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                    user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     profile = svc.moderate(db, user, talent_id, payload.status, payload.note)
     creator = svc.creator_contact(db, profile)
     result = {"id": profile.id, "status": profile.status, "published_at": profile.published_at}
@@ -134,19 +134,19 @@ def moderate_talent(talent_id: int, payload: TalentStatusInput, background_tasks
 
 
 @router.delete("/{talent_id}")
-def delete_talent(talent_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_talent(talent_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     svc.soft_delete(db, user, talent_id)
     return {"ok": True}
 
 
 @router.post("/{talent_id}/favorite")
-def add_favorite(talent_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def add_favorite(talent_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     svc.add_favorite(db, user, talent_id)
     return {"favorite": True}
 
 
 @router.delete("/{talent_id}/favorite")
-def remove_favorite(talent_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def remove_favorite(talent_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     svc.remove_favorite(db, user, talent_id)
     return {"favorite": False}
 

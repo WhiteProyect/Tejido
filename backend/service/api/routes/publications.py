@@ -7,7 +7,7 @@ from pydantic import BaseModel, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.service.api.deps import get_current_user, require_login, require_verified
+from backend.service.api.deps import get_current_user, get_current_user_for_write, require_login, require_verified
 from backend.service.db.session import get_db
 from backend.service.errors import AppError
 from backend.service.models.tables import Favorite, Publication, PublicationImage, Report, Role, User
@@ -76,7 +76,7 @@ def get_publication_images(publication_id: int, user: Optional[dict] = Depends(g
 
 
 @router.post("/api/publications", status_code=201)
-def create_publication(item: PublicationInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_publication(item: PublicationInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     if item.kind == "LUGAR":
         svc.require_place_author(db, user)
     if not user or user["role"] not in ("GESTOR", "ADMIN"):
@@ -87,7 +87,7 @@ def create_publication(item: PublicationInput, user: Optional[dict] = Depends(ge
 
 @router.put("/api/publications/{publication_id}")
 def update_publication(publication_id: int, item: PublicationInput, background_tasks: BackgroundTasks,
-                       user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                       user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     current = svc.get_publication_owner_state(db, publication_id)
     if not current:
         raise AppError(404, "NOT_FOUND", "Contenido no encontrado")
@@ -114,7 +114,7 @@ def update_publication(publication_id: int, item: PublicationInput, background_t
 
 @router.patch("/api/publications/{publication_id}/status")
 def moderate_publication(publication_id: int, payload: PublicationStatusInput, background_tasks: BackgroundTasks,
-                         user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                         user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     # ADMIN modera todo; un GESTOR solo si es el lider de la rama y el autor es participante de
     # ella (services/branches.py::can_moderate). La rama sale de la base. Los lugares, solo el ADMIN.
     if not user or user["role"] not in ("ADMIN", "GESTOR"):
@@ -150,7 +150,7 @@ def moderate_publication(publication_id: int, payload: PublicationStatusInput, b
 
 
 @router.delete("/api/publications/{publication_id}")
-def delete_publication(publication_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_publication(publication_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     if not user or user["role"] not in ("GESTOR", "ADMIN"):
         raise AppError(403, "FORBIDDEN", "Acceso denegado")
     current = svc.get_publication_owner_state(db, publication_id)
@@ -167,7 +167,7 @@ def delete_publication(publication_id: int, user: Optional[dict] = Depends(get_c
 
 @router.post("/api/publications/{publication_id}/submit")
 def submit_publication(publication_id: int, background_tasks: BackgroundTasks,
-                       user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                       user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     if not user or user["role"] not in ("GESTOR", "ADMIN"):
         raise AppError(403, "FORBIDDEN", "Acceso denegado")
     publication = db.execute(
@@ -202,7 +202,7 @@ def _require_citizen(user: Optional[dict]) -> None:
 
 
 @router.post("/api/publications/{publication_id}/favorite")
-def add_favorite(publication_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def add_favorite(publication_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _require_citizen(user)
     exists = db.execute(
         select(Publication.id).where(
@@ -220,7 +220,7 @@ def add_favorite(publication_id: int, user: Optional[dict] = Depends(get_current
 
 
 @router.delete("/api/publications/{publication_id}/favorite")
-def remove_favorite(publication_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def remove_favorite(publication_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _require_citizen(user)
     db.query(Favorite).filter(
         Favorite.user_id == user["id"], Favorite.publication_id == publication_id
@@ -239,7 +239,7 @@ class ReportInput(BaseModel):
 
 @router.post("/api/publications/{publication_id}/report", status_code=201)
 def report_publication(publication_id: int, payload: ReportInput, background_tasks: BackgroundTasks,
-                       user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                       user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_verified(user, "Inicia sesion para reportar")
     if len(payload.reason) < 5:
         raise AppError(400, "VALIDATION", "Escribe el motivo del reporte")
@@ -264,7 +264,7 @@ class ImageInput(BaseModel):
 
 
 @router.post("/api/publications/{publication_id}/images", status_code=201)
-def add_publication_image(publication_id: int, payload: ImageInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def add_publication_image(publication_id: int, payload: ImageInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_login(user, "Inicia sesion para continuar")
     publication = svc.get_publication_owner_state(db, publication_id)
     if not publication:
@@ -318,7 +318,7 @@ def add_publication_image(publication_id: int, payload: ImageInput, user: Option
 
 
 @router.delete("/api/publications/{publication_id}/images/{image_id}")
-def delete_publication_image(publication_id: int, image_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_publication_image(publication_id: int, image_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_login(user, "Inicia sesion para continuar")
     publication = svc.get_publication_owner_state(db, publication_id)
     if not publication:

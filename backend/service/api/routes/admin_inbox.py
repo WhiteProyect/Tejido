@@ -8,7 +8,7 @@ from pydantic import BaseModel, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, aliased
 
-from backend.service.api.deps import get_current_user, require_roles
+from backend.service.api.deps import get_current_user, get_current_user_for_write, require_roles
 from backend.service.db.session import get_db
 from backend.service.errors import AppError
 from backend.service.models.tables import Publication, Report, Suggestion, User
@@ -64,7 +64,7 @@ def list_suggestions(
 
 @router.patch("/suggestions/{suggestion_id}")
 def update_suggestion(suggestion_id: int, payload: SuggestionStatusInput,
-                      user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                      user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     suggestion = db.get(Suggestion, suggestion_id)
     if suggestion is None:
@@ -131,7 +131,7 @@ def list_reports(
 
 @router.patch("/reports/{report_id}")
 def update_report(report_id: int, payload: ReportStatusInput,
-                  user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                  user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     report = db.get(Report, report_id)
     if report is None:

@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from backend.service.api.caching import revalidated_json
-from backend.service.api.deps import get_current_user, require_roles
+from backend.service.api.deps import get_current_user, get_current_user_for_write, require_roles
 from backend.service.db.session import get_db
 from backend.service.errors import AppError
 from backend.service.schemas.municipalities import MUNICIPALITY_LABELS
@@ -74,14 +74,14 @@ def admin_list_types(user: Optional[dict] = Depends(get_current_user), db: Sessi
 
 
 @router.post("/api/admin/opportunity-types", status_code=201)
-def admin_create_type(payload: TypeCreateInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def admin_create_type(payload: TypeCreateInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     created = types_service.create_type(db, payload.label, payload.color)
     return {"id": created.id, "slug": created.slug, "label": created.label, "color": created.color}
 
 
 @router.patch("/api/admin/opportunity-types/{type_id:int}")
-def admin_update_type(type_id: int, payload: TypeUpdateInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def admin_update_type(type_id: int, payload: TypeUpdateInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     if payload.label is None and payload.active is None and payload.color is None:
         raise AppError(422, "VALIDATION", "Sin cambios para aplicar")
@@ -95,14 +95,14 @@ def admin_update_type(type_id: int, payload: TypeUpdateInput, user: Optional[dic
 
 
 @router.post("/api/admin/opportunity-types/{type_id:int}/move")
-def admin_move_type(type_id: int, payload: TypeMoveInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def admin_move_type(type_id: int, payload: TypeMoveInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     types_service.move_type(db, type_id, payload.direction)
     return {"message": "Orden actualizado"}
 
 
 @router.delete("/api/admin/opportunity-types/{type_id:int}")
-def admin_delete_type(type_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def admin_delete_type(type_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     types_service.delete_type(db, type_id)
     return {"message": "Tipo eliminado"}

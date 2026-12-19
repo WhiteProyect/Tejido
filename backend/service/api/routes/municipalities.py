@@ -5,7 +5,7 @@ from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session
 
 from backend.service.api.caching import revalidated_json
-from backend.service.api.deps import get_current_user, require_roles
+from backend.service.api.deps import get_current_user_for_write, require_roles
 from backend.service.db.session import get_db
 from backend.service.errors import AppError
 from backend.service.schemas.fields import our_cloudinary_image
@@ -58,8 +58,8 @@ class MunicipalityImagesInput(BaseModel):
 
 
 @router.put("/api/admin/municipalities/{slug}/images")
-def put_images(slug: str, payload: MunicipalityImagesInput, response: Response, user: Optional[dict] = Depends(get_current_user),
-               db: Session = Depends(get_db)):
+def put_images(slug: str, payload: MunicipalityImagesInput, response: Response, user: Optional[dict] = Depends(get_current_user_for_write),
+               db: Session = Depends(get_db, scope="function")):
     """Solo ADMIN. Cambia card_url y/o cover_url (los que vengan en el cuerpo; null borra). Devuelve los 6."""
     require_roles(user, ("ADMIN",), "Acceso administrativo requerido")
     if slug not in MUNICIPALITY_LABELS:

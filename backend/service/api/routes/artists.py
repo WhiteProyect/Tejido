@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session
 
-from backend.service.api.deps import get_current_user, require_roles
+from backend.service.api.deps import get_current_user, get_current_user_for_write, require_roles
 from backend.service.db.session import get_db
 from backend.service.errors import AppError
 from backend.service.schemas.artists import (
@@ -169,7 +169,7 @@ def profile(slug: str, db: Session = Depends(get_db)):
 # ───────────────────────── alta (ADMIN y lider de Musica), revision, archivado ─────────────────────────
 
 @router.post("", status_code=201)
-def create_artist(payload: ArtistCreateInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_artist(payload: ArtistCreateInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     """ADMIN: elige el sello (moneystack obligatorio en el cuerpo) y queda publicado. Lider de la rama
     Musica: siempre TEJIDO, sin destacar, activo y EN REVISION hasta que el admin lo apruebe; el dueno y
     quien lo cargo es el lider (lo que mande en slug, featured, active, moneystack, user_id o status se
@@ -211,7 +211,7 @@ class ReviewInput(BaseModel):
 
 
 @router.post("/{artist_id:int}/review")
-def review_artist(artist_id: int, payload: ReviewInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def review_artist(artist_id: int, payload: ReviewInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     """Solo ADMIN: aprueba (approve: se publica) o rechaza (reject, con nota opcional que ve el lider) un
     artista en revision."""
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
@@ -223,7 +223,7 @@ def review_artist(artist_id: int, payload: ReviewInput, user: Optional[dict] = D
 
 
 @router.post("/{artist_id:int}/submit")
-def resubmit_artist(artist_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def resubmit_artist(artist_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     """El dueno (lider) reenvia a revision un artista rechazado."""
     _check_artist_admin(db, user, artist_id)
     artist = svc.resubmit(db, artist_id)
@@ -231,7 +231,7 @@ def resubmit_artist(artist_id: int, user: Optional[dict] = Depends(get_current_u
 
 
 @router.delete("/{artist_id:int}")
-def archive_artist(artist_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def archive_artist(artist_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     if not svc.get_artist_by_id(db, artist_id, include_inactive=True):
         raise AppError(404, "NOT_FOUND", "Artista no encontrado")
@@ -241,7 +241,7 @@ def archive_artist(artist_id: int, user: Optional[dict] = Depends(get_current_us
 
 
 @router.post("/{artist_id:int}/restore")
-def restore_artist(artist_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def restore_artist(artist_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     if not svc.get_artist_by_id(db, artist_id, include_inactive=True):
         raise AppError(404, "NOT_FOUND", "Artista no encontrado")
@@ -253,7 +253,7 @@ def restore_artist(artist_id: int, user: Optional[dict] = Depends(get_current_us
 # ───────────────────────── mutaciones ─────────────────────────
 
 @router.put("/{artist_id:int}")
-def update_artist(artist_id: int, payload: ArtistUpdateInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def update_artist(artist_id: int, payload: ArtistUpdateInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     current = _check_artist_admin(db, user, artist_id, include_inactive=True)
     updates = payload.provided()
     if not updates:
@@ -273,7 +273,7 @@ def update_artist(artist_id: int, payload: ArtistUpdateInput, user: Optional[dic
 
 
 @router.post("/{artist_id:int}/tracks", status_code=201)
-def create_track(artist_id: int, payload: TrackInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_track(artist_id: int, payload: TrackInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     if not payload.title:
         raise AppError(400, "VALIDATION", "El título es requerido")
@@ -282,7 +282,7 @@ def create_track(artist_id: int, payload: TrackInput, user: Optional[dict] = Dep
 
 
 @router.put("/{artist_id:int}/tracks/{track_id:int}")
-def update_track(artist_id: int, track_id: int, payload: TrackInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def update_track(artist_id: int, track_id: int, payload: TrackInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     track = svc.get_track(db, artist_id, track_id)
     if track is None:
@@ -295,7 +295,7 @@ def update_track(artist_id: int, track_id: int, payload: TrackInput, user: Optio
 
 
 @router.delete("/{artist_id:int}/tracks/{track_id:int}")
-def delete_track(artist_id: int, track_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_track(artist_id: int, track_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     if svc.delete_track(db, artist_id, track_id) == 0:
         raise AppError(404, "NOT_FOUND", "Canción no encontrada")
@@ -303,7 +303,7 @@ def delete_track(artist_id: int, track_id: int, user: Optional[dict] = Depends(g
 
 
 @router.post("/{artist_id:int}/timeline", status_code=201)
-def create_timeline_entry(artist_id: int, payload: TimelineInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_timeline_entry(artist_id: int, payload: TimelineInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     titulo = (payload.titulo or "").strip()
     if not titulo:
@@ -316,7 +316,7 @@ def create_timeline_entry(artist_id: int, payload: TimelineInput, user: Optional
 
 
 @router.put("/{artist_id:int}/timeline/{entry_id:int}")
-def update_timeline_entry(artist_id: int, entry_id: int, payload: TimelineInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def update_timeline_entry(artist_id: int, entry_id: int, payload: TimelineInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     updates = {k: v for k, v in payload.model_dump(exclude_unset=True).items()}
     rows = svc.update_timeline_entry(db, artist_id, entry_id, updates)
@@ -326,7 +326,7 @@ def update_timeline_entry(artist_id: int, entry_id: int, payload: TimelineInput,
 
 
 @router.delete("/{artist_id:int}/timeline/{entry_id:int}")
-def delete_timeline_entry(artist_id: int, entry_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_timeline_entry(artist_id: int, entry_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     rows = svc.delete_timeline_entry(db, artist_id, entry_id)
     if rows == 0:
@@ -335,7 +335,7 @@ def delete_timeline_entry(artist_id: int, entry_id: int, user: Optional[dict] = 
 
 
 @router.post("/{artist_id:int}/media", status_code=201)
-def create_media_item(artist_id: int, payload: MediaInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_media_item(artist_id: int, payload: MediaInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     url = (payload.url or "").strip()
     if not url:
@@ -349,7 +349,7 @@ def create_media_item(artist_id: int, payload: MediaInput, user: Optional[dict] 
 
 
 @router.put("/{artist_id:int}/media/{media_id:int}")
-def update_media_item(artist_id: int, media_id: int, payload: MediaInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def update_media_item(artist_id: int, media_id: int, payload: MediaInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     item = svc.get_media_item(db, artist_id, media_id)
     if item is None:
@@ -363,7 +363,7 @@ def update_media_item(artist_id: int, media_id: int, payload: MediaInput, user: 
 
 
 @router.delete("/{artist_id:int}/media/{media_id:int}")
-def delete_media_item(artist_id: int, media_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_media_item(artist_id: int, media_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     rows = svc.delete_media_item(db, artist_id, media_id)
     if rows == 0:
@@ -372,7 +372,7 @@ def delete_media_item(artist_id: int, media_id: int, user: Optional[dict] = Depe
 
 
 @router.post("/{artist_id:int}/social", status_code=201)
-def create_social_link(artist_id: int, payload: SocialLinkInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_social_link(artist_id: int, payload: SocialLinkInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     platform = (payload.platform or "").strip()
     url = (payload.url or "").strip()
@@ -386,7 +386,7 @@ def create_social_link(artist_id: int, payload: SocialLinkInput, user: Optional[
 
 
 @router.put("/{artist_id:int}/social/{link_id:int}")
-def update_social_link(artist_id: int, link_id: int, payload: SocialLinkInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def update_social_link(artist_id: int, link_id: int, payload: SocialLinkInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     updates = payload.model_dump(exclude_unset=True)
     if not updates:
@@ -397,7 +397,7 @@ def update_social_link(artist_id: int, link_id: int, payload: SocialLinkInput, u
 
 
 @router.delete("/{artist_id:int}/social/{link_id:int}")
-def delete_social_link(artist_id: int, link_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_social_link(artist_id: int, link_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     rows = svc.delete_social_link(db, artist_id, link_id)
     if rows == 0:
@@ -406,7 +406,7 @@ def delete_social_link(artist_id: int, link_id: int, user: Optional[dict] = Depe
 
 
 @router.post("/{artist_id:int}/connections", status_code=201)
-def create_connection(artist_id: int, payload: ConnectionInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_connection(artist_id: int, payload: ConnectionInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     entity_type = (payload.entity_type or "").strip()
     titulo = (payload.titulo or "").strip()
@@ -421,7 +421,7 @@ def create_connection(artist_id: int, payload: ConnectionInput, user: Optional[d
 
 
 @router.put("/{artist_id:int}/connections/{connection_id:int}")
-def update_connection(artist_id: int, connection_id: int, payload: ConnectionInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def update_connection(artist_id: int, connection_id: int, payload: ConnectionInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     updates = payload.model_dump(exclude_unset=True)
     if not updates:
@@ -432,7 +432,7 @@ def update_connection(artist_id: int, connection_id: int, payload: ConnectionInp
 
 
 @router.delete("/{artist_id:int}/connections/{connection_id:int}")
-def delete_connection(artist_id: int, connection_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_connection(artist_id: int, connection_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     rows = svc.delete_connection(db, artist_id, connection_id)
     if rows == 0:
@@ -441,7 +441,7 @@ def delete_connection(artist_id: int, connection_id: int, user: Optional[dict] =
 
 
 @router.post("/{artist_id:int}/metrics", status_code=201)
-def create_metric(artist_id: int, payload: MetricInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_metric(artist_id: int, payload: MetricInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     tipo = (payload.tipo or "").strip()
     if not tipo or payload.valor is None:
@@ -451,7 +451,7 @@ def create_metric(artist_id: int, payload: MetricInput, user: Optional[dict] = D
 
 
 @router.put("/{artist_id:int}/metrics/{metric_id:int}")
-def update_metric(artist_id: int, metric_id: int, payload: MetricUpdateInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def update_metric(artist_id: int, metric_id: int, payload: MetricUpdateInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     updates = payload.model_dump(exclude_unset=True)
     if not updates:
@@ -462,7 +462,7 @@ def update_metric(artist_id: int, metric_id: int, payload: MetricUpdateInput, us
 
 
 @router.delete("/{artist_id:int}/metrics/{metric_id:int}")
-def delete_metric(artist_id: int, metric_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_metric(artist_id: int, metric_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     _check_artist_admin(db, user, artist_id, include_inactive=True)
     if svc.delete_metric(db, artist_id, metric_id) == 0:
         raise AppError(404, "NOT_FOUND", "Metrica no encontrada")

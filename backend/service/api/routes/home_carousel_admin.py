@@ -4,7 +4,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, Body, Depends, Response
 from sqlalchemy.orm import Session
 
-from backend.service.api.deps import get_current_user, require_roles
+from backend.service.api.deps import get_current_user, get_current_user_for_write, require_roles
 from backend.service.db.session import get_db
 from backend.service.services import home_carousel_admin as svc
 
@@ -25,8 +25,8 @@ def get_carousel(response: Response, user: Optional[dict] = Depends(get_current_
 
 
 @router.put("")
-def put_carousel(response: Response, payload: Any = Body(default=None), user: Optional[dict] = Depends(get_current_user),
-                 db: Session = Depends(get_db)):
+def put_carousel(response: Response, payload: Any = Body(default=None), user: Optional[dict] = Depends(get_current_user_for_write),
+                 db: Session = Depends(get_db, scope="function")):
     """{settings: {content_limit, moneystack_limit, tejido_limit}, content: [{type, id}], artists: [{type: ARTIST, id}]}"""
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     svc.save(db, payload)
@@ -36,7 +36,7 @@ def put_carousel(response: Response, payload: Any = Body(default=None), user: Op
 
 
 @router.delete("")
-def reset_carousel(response: Response, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def reset_carousel(response: Response, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     """Volver a automatico: vacia los elegidos y restablece 10 / 3 / 3."""
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     svc.reset(db)

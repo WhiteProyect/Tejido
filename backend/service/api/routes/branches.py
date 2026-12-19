@@ -11,7 +11,7 @@ from typing import Literal, Optional
 from fastapi import APIRouter, BackgroundTasks, Depends
 from sqlalchemy.orm import Session
 
-from backend.service.api.deps import get_current_user, require_login, require_verified
+from backend.service.api.deps import get_current_user, get_current_user_for_write, require_login, require_verified
 from backend.service.core.rate_limit import allow_branch_request
 from backend.service.db.session import get_db
 from backend.service.errors import AppError
@@ -32,7 +32,7 @@ def list_requests(branch: str, status: Literal["PENDING", "APPROVED", "REJECTED"
 
 @router.post("/api/branches/{branch}/requests/{request_id}/approve")
 def approve_request(branch: str, request_id: int, background_tasks: BackgroundTasks,
-                    user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                    user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     branch = svc.require_branch_manager(db, user, branch)
     request, applicant = svc.approve_request(db, branch, request_id, user["id"])
     db.commit()
@@ -43,7 +43,7 @@ def approve_request(branch: str, request_id: int, background_tasks: BackgroundTa
 
 @router.post("/api/branches/{branch}/requests/{request_id}/reject")
 def reject_request(branch: str, request_id: int, payload: RejectInput, background_tasks: BackgroundTasks,
-                   user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                   user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     branch = svc.require_branch_manager(db, user, branch)
     request, applicant = svc.reject_request(db, branch, request_id, user["id"], payload.note)
     db.commit()
@@ -59,8 +59,8 @@ def list_participants(branch: str, user: Optional[dict] = Depends(get_current_us
 
 
 @router.delete("/api/branches/{branch}/participants/{user_id}")
-def remove_participant(branch: str, user_id: int, user: Optional[dict] = Depends(get_current_user),
-                       db: Session = Depends(get_db)):
+def remove_participant(branch: str, user_id: int, user: Optional[dict] = Depends(get_current_user_for_write),
+                       db: Session = Depends(get_db, scope="function")):
     branch = svc.require_branch_manager(db, user, branch)
     svc.remove_participant(db, branch, user_id, user["id"])
     return {"ok": True}
@@ -76,7 +76,7 @@ def review_queue(branch: str, user: Optional[dict] = Depends(get_current_user), 
 
 @router.post("/api/branch-requests", status_code=201)
 def create_branch_request(payload: JoinRequestInput, background_tasks: BackgroundTasks,
-                          user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                          user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_login(user, "Inicia sesión para pedir participar en una rama")
     if user["role"] != "CIUDADANO":
         raise AppError(409, "ALREADY_MEMBER", "Tu cuenta ya participa en TEJIDO como gestor o administrador")
@@ -98,7 +98,7 @@ def my_branch_request(user: Optional[dict] = Depends(get_current_user), db: Sess
 
 
 @router.delete("/api/me/branch-request")
-def cancel_my_branch_request(user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def cancel_my_branch_request(user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_login(user)
     svc.cancel_request(db, user["id"])
     return {"ok": True}

@@ -17,6 +17,9 @@ engine = create_engine(
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
+# En las rutas que escriben va como Depends(get_db, scope="function") (y get_current_user_for_write): el commit
+# corre antes de enviar la respuesta. Con el scope por defecto corre despues, y si falla el usuario ya recibio
+# un 200. Los GET no guardan nada: se quedan con el de por defecto y no esperan el commit para responder.
 def get_db():
     db: Session = SessionLocal()
     try:

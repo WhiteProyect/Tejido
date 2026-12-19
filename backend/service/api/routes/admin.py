@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from backend.service.api.deps import get_current_user, require_roles
+from backend.service.api.deps import get_current_user, get_current_user_for_write, require_roles
 from backend.service.db.session import get_db
 from backend.service.errors import AppError
 from backend.service.models.tables import Organization, Role, User
@@ -46,7 +46,7 @@ def get_pulso(user: Optional[dict] = Depends(get_current_user), db: Session = De
 
 
 @router.put("/preferences/pulso")
-def put_pulso(payload: PulsoInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def put_pulso(payload: PulsoInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     result = pulso_service.save_pulso(db, user["id"], payload.pulso)
     db.commit()
@@ -54,7 +54,7 @@ def put_pulso(payload: PulsoInput, user: Optional[dict] = Depends(get_current_us
 
 
 @router.delete("/preferences/pulso")
-def delete_pulso(user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_pulso(user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     """Restablece el Pulso por defecto (borra la fila)."""
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     result = pulso_service.reset_pulso(db, user["id"])
@@ -98,7 +98,7 @@ def _status(active: bool, invited: bool) -> str:
 
 @router.post("/gestores")
 def create_gestor(payload: GestorCreateInput, background_tasks: BackgroundTasks,
-                  user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                  user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     cultural_branches.require_branch(db, payload.branch)
     if db.execute(select(User.id).where(func.lower(User.email) == payload.email)).first():
@@ -150,8 +150,8 @@ def list_gestores(user: Optional[dict] = Depends(get_current_user), db: Session 
 
 
 @router.patch("/gestores/{gestor_id}")
-def update_gestor(gestor_id: int, payload: GestorUpdateInput, user: Optional[dict] = Depends(get_current_user),
-                  db: Session = Depends(get_db)):
+def update_gestor(gestor_id: int, payload: GestorUpdateInput, user: Optional[dict] = Depends(get_current_user_for_write),
+                  db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     gestor = _get_gestor(db, gestor_id)
     sent = payload.model_fields_set
@@ -210,7 +210,7 @@ def artist_detail(artist_id: int, user: Optional[dict] = Depends(get_current_use
 
 
 @router.post("/gestores/{gestor_id}/resend-invite")
-def resend_invite(gestor_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def resend_invite(gestor_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     gestor = _get_gestor(db, gestor_id)
     if gestor.active:
@@ -256,7 +256,7 @@ def user_detail(user_id: int, user: Optional[dict] = Depends(get_current_user), 
 
 
 @router.patch("/users/{user_id:int}")
-def update_user(user_id: int, payload: UserUpdateInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def update_user(user_id: int, payload: UserUpdateInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     """Nombre, municipio y activo (el correo no se edita). Devuelve el usuario y leadership_cleared."""
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     fields = {name: getattr(payload, name) for name in payload.model_fields_set}
@@ -282,7 +282,7 @@ def _leader_change(db: Session, background_tasks: BackgroundTasks, run) -> dict:
 
 @router.post("/users/{user_id:int}/make-gestor")
 def make_gestor(user_id: int, payload: MakeGestorInput, background_tasks: BackgroundTasks,
-                user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     """Ciudadano -> gestor participante de la rama (leader: y lider, como promote)."""
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     branch = cultural_branches.require_branch(db, payload.branch)
@@ -295,7 +295,7 @@ def make_gestor(user_id: int, payload: MakeGestorInput, background_tasks: Backgr
 
 @router.post("/users/{user_id:int}/move")
 def move_gestor(user_id: int, payload: MoveBranchInput, background_tasks: BackgroundTasks,
-                user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     """Gestor -> otra rama (lead: y lider). Lo suyo en revision vuelve a borrador."""
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     branch = cultural_branches.require_branch(db, payload.branch)
@@ -303,7 +303,7 @@ def move_gestor(user_id: int, payload: MoveBranchInput, background_tasks: Backgr
 
 
 @router.post("/users/{user_id:int}/remove-from-branch")
-def remove_from_branch(user_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def remove_from_branch(user_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     """Gestor -> ciudadano (sale de su rama). Un lider primero pierde el liderazgo."""
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     branch = users_service.gestor_branch(db, user_id)
@@ -318,7 +318,7 @@ def remove_from_branch(user_id: int, user: Optional[dict] = Depends(get_current_
 
 
 @router.post("/users/{user_id:int}/make-admin")
-def make_admin(user_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def make_admin(user_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     result = users_service.make_admin(db, user["id"], user_id)
     db.commit()
@@ -326,7 +326,7 @@ def make_admin(user_id: int, user: Optional[dict] = Depends(get_current_user), d
 
 
 @router.post("/users/{user_id:int}/revoke-admin")
-def revoke_admin(user_id: int, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def revoke_admin(user_id: int, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     result = users_service.revoke_admin(db, user["id"], user_id)
     db.commit()
@@ -354,7 +354,7 @@ def list_branch_requests(status: Literal["PENDING", "ALL"] = "PENDING", user: Op
 
 @router.put("/branches/{branch}/leader")
 def put_branch_leader(branch: str, payload: LeaderInput, background_tasks: BackgroundTasks,
-                      user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                      user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     result = branch_service.set_leader(db, branch, payload.gestor_id)
     if result["changed"]:
@@ -368,7 +368,7 @@ def put_branch_leader(branch: str, payload: LeaderInput, background_tasks: Backg
 
 @router.post("/branches/{branch}/leader/promote")
 def promote_branch_leader(branch: str, payload: PromoteLeaderInput, background_tasks: BackgroundTasks,
-                          user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+                          user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     """Un ciudadano (activo, correo verificado) pasa a gestor y lider de la rama, todo en una transaccion."""
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     branch = branch_service.require_valid_branch(db, branch, active_only=True)
@@ -385,7 +385,7 @@ def promote_branch_leader(branch: str, payload: PromoteLeaderInput, background_t
 
 
 @router.delete("/branches/{branch}/leader")
-def delete_branch_leader(branch: str, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_branch_leader(branch: str, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     branch_service.clear_leader(db, branch)
     return {"ok": True}

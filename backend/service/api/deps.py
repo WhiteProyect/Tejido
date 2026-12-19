@@ -15,10 +15,7 @@ def now_utc():
     return datetime.now(timezone.utc)
 
 
-def get_current_user(
-    authorization: Optional[str] = Header(default=None),
-    db: Session = Depends(get_db),
-) -> Optional[dict]:
+def _session_user(db: Session, authorization: Optional[str]) -> Optional[dict]:
     token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
     if not token:
         return None
@@ -42,6 +39,22 @@ def get_current_user(
     user = dict(row)
     user["email_verified"] = user.pop("email_verified_at") is not None
     return user
+
+
+def get_current_user(
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+) -> Optional[dict]:
+    """Usuario de la sesion (o None) en las rutas GET."""
+    return _session_user(db, authorization)
+
+
+def get_current_user_for_write(
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db, scope="function"),
+) -> Optional[dict]:
+    """Igual, en las rutas que escriben: mismo scope que su get_db, asi comparten sesion y conexion."""
+    return _session_user(db, authorization)
 
 
 def require_login(user: Optional[dict], message: str = "Inicia sesion") -> dict:

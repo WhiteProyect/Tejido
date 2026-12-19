@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.service.api.deps import get_current_user, require_login, require_verified
+from backend.service.api.deps import get_current_user, get_current_user_for_write, require_login, require_verified
 from backend.service.db.session import get_db
 from backend.service.errors import AppError
 from backend.service.models.tables import ActivityType
@@ -46,13 +46,13 @@ def activity_types(db: Session = Depends(get_db)):
 
 
 @router.post("/register", status_code=201)
-def register(user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def register(user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_login(user, "Inicia sesion para registrarte")
     return svc.register_collaborator(db, user["id"], user["name"])
 
 
 @router.post("/share")
-def share(payload: ShareInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def share(payload: ShareInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_login(user, "Inicia sesion para compartir")
     if not payload.publication_id:
         raise AppError(400, "VALIDATION", "publication_id es requerido")
@@ -63,7 +63,7 @@ def share(payload: ShareInput, user: Optional[dict] = Depends(get_current_user),
 
 
 @router.post("/report", status_code=201)
-def report(payload: ReportActivityInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def report(payload: ReportActivityInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_verified(user, "Inicia sesion para reportar")
     if not payload.type:
         raise AppError(400, "VALIDATION", "El tipo de actividad es requerido")
@@ -73,7 +73,7 @@ def report(payload: ReportActivityInput, user: Optional[dict] = Depends(get_curr
 
 
 @router.post("/redeem")
-def redeem(payload: RedeemInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def redeem(payload: RedeemInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_login(user, "Inicia sesion para canjear")
     if not payload.reward_id:
         raise AppError(400, "VALIDATION", "reward_id es requerido")

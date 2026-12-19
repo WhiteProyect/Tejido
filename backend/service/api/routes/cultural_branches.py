@@ -6,7 +6,7 @@ from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session
 
 from backend.service.api.caching import revalidated_json
-from backend.service.api.deps import get_current_user, require_roles
+from backend.service.api.deps import get_current_user, get_current_user_for_write, require_roles
 from backend.service.db.session import get_db
 from backend.service.schemas.fields import our_cloudinary_image
 from backend.service.services import cultural_branches as svc
@@ -59,7 +59,7 @@ def admin_branches(user: Optional[dict] = Depends(get_current_user), db: Session
 
 
 @router.post("/api/admin/cultural-branches", status_code=201)
-def create_branch(payload: BranchCreateInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_branch(payload: BranchCreateInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     branch = svc.create_branch(db, payload.label, payload.image_url)
     db.commit()
@@ -67,7 +67,7 @@ def create_branch(payload: BranchCreateInput, user: Optional[dict] = Depends(get
 
 
 @router.patch("/api/admin/cultural-branches/{key}")
-def update_branch(key: str, payload: BranchUpdateInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def update_branch(key: str, payload: BranchUpdateInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     """Nombre, imagen y activa/desactivada. La clave y el slug no cambian nunca."""
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     fields = {name: getattr(payload, name) for name in payload.model_fields_set}
@@ -77,7 +77,7 @@ def update_branch(key: str, payload: BranchUpdateInput, user: Optional[dict] = D
 
 
 @router.post("/api/admin/cultural-branches/{key}/move")
-def move_branch(key: str, payload: BranchMoveInput, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def move_branch(key: str, payload: BranchMoveInput, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     svc.move_branch(db, key, payload.direction)
     db.commit()
@@ -85,7 +85,7 @@ def move_branch(key: str, payload: BranchMoveInput, user: Optional[dict] = Depen
 
 
 @router.delete("/api/admin/cultural-branches/{key}")
-def delete_branch(key: str, user: Optional[dict] = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_branch(key: str, user: Optional[dict] = Depends(get_current_user_for_write), db: Session = Depends(get_db, scope="function")):
     require_roles(user, ("ADMIN",), ADMIN_ONLY)
     svc.delete_branch(db, key)
     db.commit()

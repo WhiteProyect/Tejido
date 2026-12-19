@@ -210,6 +210,7 @@ MUSICA, CINE_AUDIOVISUAL, DANZA, TEATRO, ARTES_VISUALES, LITERATURA, ARTESANIAS,
 - **Sin funcionalidades extra no pedidas** — no anticipar requisitos futuros hipotéticos
 - **No push a producción hasta que el user lo pida** — desarrollo primero, infra después
 - **Migraciones manuales siempre**: `py -m alembic upgrade head` después de cada cambio de modelo. **El archivo de la migración se sube al repo en el mismo momento en que se aplica a Neon** (dos veces quedó Neon en revisiones sin archivo y hubo que reconstruirlas). Nunca se aplican a Neon sin autorización del user: primero se muestra el SQL (`py -m alembic upgrade <rev>:<rev> --sql`). Mientras el modelo pide columnas que Neon aún no tiene, el backend 8765 responde 500 en esas rutas
+- **Rutas que escriben (backend)**: `Depends(get_db, scope="function")` y `Depends(get_current_user_for_write)`, para que el commit corra antes de responder; los GET, `Depends(get_db)` y `Depends(get_current_user)`. Lo vigila `test_commit_antes_de_responder.py`
 - **pytest nunca contra la base principal**: requiere `TEST_DATABASE_URL`. La suite completa tarda ~40 min: correrla en primer plano y por partes (un proceso en segundo plano puede cortarse por memoria y dejar su schema; la siguiente corrida lo limpia si tiene más de 6 h)
 
 ---
