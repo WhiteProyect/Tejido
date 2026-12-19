@@ -6,8 +6,9 @@ import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'fr
 // video solo se ve dentro de las letras. Se hace al reves de "mask sobre el <video>" porque
 // Safari no aplica mask: url(#...) de CSS a elementos HTML; una mascara SVG sobre un elemento
 // SVG si funciona en todos los navegadores.
-// El fondo forest de la seccion cubre mientras el video carga. Con movimiento reducido el
-// video no arranca y se queda en su primer cuadro.
+// El fondo forest de la seccion cubre mientras el video carga: el mp4 (3,3 MB) no se pide hasta que
+// la seccion esta a VIDEO_MARGIN del viewport, y solo se reproduce mientras se ve. Con movimiento
+// reducido el video no arranca y se queda en su primer cuadro.
 //
 // Franja botanica (caña fistula, PDF "Franja Botanica y Video TEJIDO"). Una UNIDAD por lado, con una
 // sola escala: la rama de fondo y su racimo de frente. Los PNG de frente son el mismo dibujo que un
@@ -23,6 +24,7 @@ import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'fr
 // ENCIMA del svg; la unidad se ubica para que solo el racimo pise la T (esquina superior izquierda) y la
 // O (borde derecho). Las letras se miden en el navegador (measureLetters) con ResizeObserver.
 const MASK_ID = 'tejido-video-text-mask';
+const VIDEO_MARGIN = '600px 0px';
 // Letras: 22.5vw desde 768 px (con la altura de la seccion, ver SECTION_HEIGHT, la flora queda pegada
 // al borde del viewport y al racimo de la letra hasta 2560 px). En movil (< 768 px), 26.5vw: ~86 %
 // del ancho (opcion B del PDF).
@@ -238,18 +240,21 @@ export default function VideoText({ text = 'TEJIDO', videoSrc = '/videos/tejido-
   const [layout, setLayout] = useState(null);
   const entered = useInView(sectionRef, { once: true, amount: 0.35 });
   const visible = useInView(sectionRef, { amount: 0 });
+  const near = useInView(sectionRef, { once: true, margin: VIDEO_MARGIN });
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] });
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !near) return;
     if (reduceMotion) {
       video.pause();
       video.currentTime = 0;
-    } else {
+    } else if (visible) {
       video.play().catch(() => {});
+    } else {
+      video.pause();
     }
-  }, [reduceMotion]);
+  }, [reduceMotion, near, visible]);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -287,12 +292,11 @@ export default function VideoText({ text = 'TEJIDO', videoSrc = '/videos/tejido-
       <h2 className="sr-only">{text}</h2>
       <video
         ref={videoRef}
-        src={videoSrc}
-        autoPlay={!reduceMotion}
+        src={near ? videoSrc : undefined}
         muted
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
         aria-hidden="true"
         className="absolute inset-0 size-full object-cover"
       />
