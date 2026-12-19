@@ -59,7 +59,7 @@ def test_publication_cultural_category_is_validated_and_saved(client, tokens, ca
         "publish": True, "municipality": "caucasia",
     }
     bad = client.post("/api/publications", json={**base, "cultural_category": "RAP"}, headers=auth_header(tokens, "admin"))
-    assert bad.status_code == 400
+    assert bad.status_code == 422 and bad.json()["error"] == "INVALID_BRANCH"
 
     created = client.post("/api/publications", json={**base, "cultural_category": "danza"}, headers=auth_header(tokens, "admin"))
     assert created.status_code == 201, created.text
