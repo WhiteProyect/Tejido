@@ -10,7 +10,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from backend.service.core.config import settings
-from backend.service.core.security import hash_password
+from backend.service.core.security import hash_password, hash_token
 from backend.service.errors import AppError
 from backend.service.models.tables import InviteToken, Role, Session_ as SessionRow, User
 from backend.service.services.auth import now_utc, user_payload
@@ -68,6 +68,6 @@ def accept_invite(db: Session, token: str, password: str):
     invite.used_at = now
 
     session_token = secrets.token_urlsafe(32)
-    db.add(SessionRow(token=session_token, user_id=user.id, expires_at=now + timedelta(hours=SESSION_HOURS)))
+    db.add(SessionRow(token=hash_token(session_token), user_id=user.id, expires_at=now + timedelta(hours=SESSION_HOURS)))
     db.flush()
     return session_token, user_payload(user, role)

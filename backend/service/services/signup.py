@@ -6,7 +6,7 @@ from datetime import timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from backend.service.core.security import hash_password
+from backend.service.core.security import hash_password, hash_token
 from backend.service.errors import AppError
 from backend.service.models.tables import Role, Session_ as SessionRow, User
 from backend.service.schemas.users import TERMS_VERSION, SignupInput, full_name
@@ -35,7 +35,7 @@ def signup_user(db: Session, payload: SignupInput):
     db.flush()
 
     session_token = secrets.token_urlsafe(32)
-    db.add(SessionRow(token=session_token, user_id=user.id, expires_at=now + timedelta(hours=SESSION_HOURS)))
+    db.add(SessionRow(token=hash_token(session_token), user_id=user.id, expires_at=now + timedelta(hours=SESSION_HOURS)))
     verify_token = create_token(db, user.id, "VERIFY")
     db.flush()
     return session_token, user_payload(user, "CIUDADANO"), verify_token

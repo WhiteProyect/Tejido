@@ -427,6 +427,7 @@ class HomeCarouselSettings(Base):
 class Session_(Base):
     __tablename__ = "sessions"
 
+    # sha256 del token (core/security.py::hash_token); el token en claro solo lo tiene el cliente.
     token: Mapped[str] = mapped_column(String, primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

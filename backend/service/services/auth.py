@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from backend.service.core.security import verify_password
+from backend.service.core.security import hash_token, verify_password
 from backend.service.models.tables import Role, Session_ as SessionRow, User
 
 
@@ -40,7 +40,7 @@ def login_user(db: Session, email: str, password: str):
 
     token = secrets.token_urlsafe(32)
     expires_at = datetime.now(timezone.utc) + timedelta(hours=8)
-    db.add(SessionRow(token=token, user_id=user.id, expires_at=expires_at))
+    db.add(SessionRow(token=hash_token(token), user_id=user.id, expires_at=expires_at))
     db.flush()
     return token, user_payload(user, role)
 
@@ -48,4 +48,4 @@ def login_user(db: Session, email: str, password: str):
 def logout_user(db: Session, token: str):
     if not token:
         return
-    db.execute(delete(SessionRow).where(SessionRow.token == token))
+    db.execute(delete(SessionRow).where(SessionRow.token == hash_token(token)))

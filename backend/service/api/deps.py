@@ -5,6 +5,7 @@ from fastapi import Depends, Header
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from backend.service.core.security import hash_token
 from backend.service.db.session import get_db
 from backend.service.errors import AppError
 from backend.service.models.tables import Role, User
@@ -26,7 +27,7 @@ def _session_user(db: Session, authorization: Optional[str]) -> Optional[dict]:
             .join(Role, Role.id == User.role_id)
             .join(SessionRow, SessionRow.user_id == User.id)
             .where(
-                SessionRow.token == token,
+                SessionRow.token == hash_token(token),
                 SessionRow.expires_at > now_utc(),
                 User.active.is_(True),
             )

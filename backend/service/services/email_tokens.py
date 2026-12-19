@@ -5,7 +5,6 @@ contrasena (RESET, 1 h).
 - Al crear uno nuevo del mismo proposito para un usuario se borran los anteriores sin usar.
 - Nunca envian correos: eso lo hacen las rutas en segundo plano (services/notifications.py).
 """
-import hashlib
 import secrets
 from datetime import timedelta
 
@@ -13,6 +12,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from backend.service.core.config import settings
+from backend.service.core.security import hash_token
 from backend.service.errors import AppError
 from backend.service.models.tables import EmailToken
 from backend.service.services.auth import now_utc
@@ -31,10 +31,6 @@ MESSAGES = {
         "used": "Este enlace para restablecer la contraseña ya se usó. Pide uno nuevo si lo necesitas.",
     },
 }
-
-
-def hash_token(token: str) -> str:
-    return hashlib.sha256(str(token or "").encode()).hexdigest()
 
 
 def token_link(purpose: str, token: str) -> str:
